@@ -295,10 +295,14 @@ class _BarChart extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Text(
-                  p.totalP > 0 ? Money.formatBare(p.totalP) : '',
-                  style: const TextStyle(
-                      fontSize: 10, color: AppColors.textMuted),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    p.totalP > 0 ? Money.formatBare(p.totalP) : '',
+                    maxLines: 1,
+                    style: const TextStyle(
+                        fontSize: 12, color: AppColors.textMuted),
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Container(
@@ -311,7 +315,7 @@ class _BarChart extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(p.label,
                     style: const TextStyle(
-                        fontSize: 11, color: AppColors.textSecondary)),
+                        fontSize: 12, color: AppColors.textSecondary)),
               ],
             ),
           ),

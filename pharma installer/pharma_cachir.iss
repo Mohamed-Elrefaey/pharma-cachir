@@ -9,7 +9,7 @@
 ; ===========================================================================
 
 #define AppName "PharmaPOS"
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 #define AppPublisher "Cortex Studio"
 #define AppExeName "PharmaPOS.exe"
 #define ReleaseDir "..\build\windows\x64\runner\Release"

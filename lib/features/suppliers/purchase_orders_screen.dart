@@ -142,7 +142,7 @@ class PurchaseOrdersScreen extends ConsumerWidget {
               ),
               child: Text(_statusLabels[po.status]!,
                   style: TextStyle(
-                      color: color,
+                      color: AppColors.textOn(color),
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600)),
             ),

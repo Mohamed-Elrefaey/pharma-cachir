@@ -1,9 +1,9 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pharma_cachir/data/database/app_database.dart';
-import 'package:pharma_cachir/data/database/tables.dart';
-import 'package:pharma_cachir/features/cashier/cart_controller.dart';
+import 'package:pharma_pos/data/database/app_database.dart';
+import 'package:pharma_pos/data/database/tables.dart';
+import 'package:pharma_pos/features/cashier/cart_controller.dart';
 
 void main() {
   // معيار القبول #1: إضافة الصنف للفاتورة (سلوك السلة الذي يبنيه المسح)

@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pharma_cachir/core/utils/date_parse.dart';
-import 'package:pharma_cachir/data/database/app_database.dart';
-import 'package:pharma_cachir/data/database/tables.dart';
-import 'package:pharma_cachir/data/services/excel_service.dart';
+import 'package:pharma_pos/core/utils/date_parse.dart';
+import 'package:pharma_pos/data/database/app_database.dart';
+import 'package:pharma_pos/data/database/tables.dart';
+import 'package:pharma_pos/data/services/excel_service.dart';
 
 void main() {
   group('DateParse', () {

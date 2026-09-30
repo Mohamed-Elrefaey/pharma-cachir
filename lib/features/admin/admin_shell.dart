@@ -221,10 +221,14 @@ class _RailItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: Material(
-        color: selected
-            ? AppColors.primary.withValues(alpha: .12)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        // Solid surface + accent bar: translucent green over navy looked muddy.
+        color: selected ? AppColors.surfaceRaised : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: selected
+              ? const BorderSide(color: AppColors.primary)
+              : BorderSide.none,
+        ),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
@@ -237,8 +241,11 @@ class _RailItem extends StatelessWidget {
                     color:
                         selected ? AppColors.primary : AppColors.textMuted),
                 const SizedBox(width: 12),
-                Text(
+                Expanded(
+                  child: Text(
                   section.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight:
@@ -247,6 +254,7 @@ class _RailItem extends StatelessWidget {
                         ? AppColors.primary
                         : AppColors.textSecondary,
                   ),
+                ),
                 ),
               ],
             ),

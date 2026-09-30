@@ -103,7 +103,7 @@ class _PharmacyCardState extends ConsumerState<_PharmacyCard> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('تم حفظ بيانات الصيدلية'),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryFill,
       ));
     }
   }
@@ -278,7 +278,7 @@ class _SecurityCardState extends ConsumerState<_SecurityCard> {
   void _toast(String m, {bool error = false}) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(m),
-      backgroundColor: error ? AppColors.danger : AppColors.primary,
+      backgroundColor: error ? AppColors.dangerFill : AppColors.primaryFill,
     ));
   }
 
@@ -345,7 +345,7 @@ class _BackupCardState extends ConsumerState<_BackupCard> {
       setState(() => _busy = false);
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('تم إنشاء نسخة احتياطية'),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryFill,
       ));
     }
   }
@@ -366,7 +366,7 @@ class _BackupCardState extends ConsumerState<_BackupCard> {
         content: Text(done
             ? 'تمت الاستعادة — أعد تشغيل البرنامج الآن'
             : 'تعذّرت الاستعادة'),
-        backgroundColor: done ? AppColors.warning : AppColors.danger,
+        backgroundColor: done ? AppColors.warningFill : AppColors.dangerFill,
       ));
     }
   }
@@ -425,7 +425,7 @@ class _DangerCard extends ConsumerWidget {
               SizedBox(width: 10),
               Text('إعادة ضبط النظام',
                   style: TextStyle(
-                      fontWeight: FontWeight.w700, color: AppColors.danger)),
+                      fontWeight: FontWeight.w700, color: AppColors.dangerText)),
             ]),
             const SizedBox(height: 8),
             const Text('حذف كل البيانات نهائيًا (منتجات، فواتير، موردون...).',
@@ -434,7 +434,7 @@ class _DangerCard extends ConsumerWidget {
             OutlinedButton.icon(
               onPressed: () => _reset(context, ref),
               style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.danger,
+                  foregroundColor: AppColors.dangerText,
                   side: const BorderSide(color: AppColors.danger)),
               icon: const Icon(Icons.delete_forever_rounded, size: 18),
               label: const Text('إعادة ضبط شاملة'),
@@ -457,7 +457,7 @@ class _DangerCard extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('أغلق الوردية المفتوحة أولًا'),
-          backgroundColor: AppColors.warning,
+          backgroundColor: AppColors.warningFill,
         ));
       }
       return;
@@ -475,7 +475,7 @@ class _DangerCard extends ConsumerWidget {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('تم تحميل البيانات التجريبية'),
-        backgroundColor: AppColors.success,
+        backgroundColor: AppColors.primaryFill,
       ));
     }
   }
@@ -504,7 +504,7 @@ class _DangerCard extends ConsumerWidget {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('تم مسح البيانات (مع نسخة احتياطية وقائية)'),
-        backgroundColor: AppColors.warning,
+        backgroundColor: AppColors.warningFill,
       ));
     }
   }

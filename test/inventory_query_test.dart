@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pharma_cachir/data/daos/inventory_dao.dart';
-import 'package:pharma_cachir/data/database/app_database.dart';
-import 'package:pharma_cachir/data/database/tables.dart';
+import 'package:pharma_pos/data/daos/inventory_dao.dart';
+import 'package:pharma_pos/data/database/app_database.dart';
+import 'package:pharma_pos/data/database/tables.dart';
 
 void main() {
   late AppDatabase db;

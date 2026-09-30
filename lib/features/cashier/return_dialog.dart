@@ -91,7 +91,7 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('تم إرجاع ${Money.format(_totalReturn)}'),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.primaryFill,
       ));
     }
   }
@@ -149,7 +149,7 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Text(_error!,
-                    style: const TextStyle(color: AppColors.danger)),
+                    style: const TextStyle(color: AppColors.dangerText)),
               ),
             Flexible(
               child: _invoice == null

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pharma_cachir/core/services/internal_code_generator.dart';
-import 'package:pharma_cachir/core/time/egypt_time.dart';
-import 'package:pharma_cachir/core/utils/money.dart';
+import 'package:pharma_pos/core/services/internal_code_generator.dart';
+import 'package:pharma_pos/core/time/egypt_time.dart';
+import 'package:pharma_pos/core/utils/money.dart';
 
 void main() {
   group('Money', () {

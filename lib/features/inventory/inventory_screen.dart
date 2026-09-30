@@ -251,7 +251,7 @@ class _StockPanelState extends ConsumerState<_StockPanel> {
                 style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
-                    color: statusColor)),
+                    color: AppColors.textOn(statusColor))),
           ),
           Expanded(
             flex: 2,
@@ -429,7 +429,7 @@ class _ExpiryPanel extends ConsumerWidget {
                   style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
-                      color: color)),
+                      color: AppColors.textOn(color))),
               const SizedBox(width: 8),
               Container(
                 padding:
@@ -440,7 +440,7 @@ class _ExpiryPanel extends ConsumerWidget {
                 ),
                 child: Text('${rows.length}',
                     style: TextStyle(
-                        color: color,
+                        color: AppColors.textOn(color),
                         fontSize: 12,
                         fontWeight: FontWeight.w600)),
               ),
@@ -491,7 +491,7 @@ class _ExpiryPanel extends ConsumerWidget {
             flex: 2,
             child: Text(daysLabel,
                 style: TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+                    fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textOn(color))),
           ),
           Expanded(
             flex: 2,
@@ -503,7 +503,7 @@ class _ExpiryPanel extends ConsumerWidget {
             icon: const Icon(Icons.delete_sweep_rounded,
                 size: 18, color: AppColors.danger),
             label: const Text('تالف',
-                style: TextStyle(color: AppColors.danger)),
+                style: TextStyle(color: AppColors.dangerText)),
           ),
         ],
       ),

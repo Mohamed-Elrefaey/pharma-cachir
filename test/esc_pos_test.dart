@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pharma_cachir/core/printing/esc_pos.dart';
-import 'package:pharma_cachir/core/printing/mono_bitmap.dart';
+import 'package:pharma_pos/core/printing/esc_pos.dart';
+import 'package:pharma_pos/core/printing/mono_bitmap.dart';
 
 void main() {
   test('rasterImage يبني ترويسة GS v 0 بأبعاد صحيحة', () {

@@ -120,7 +120,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                     Text('روشتة: ${inv.prescriptionNumber}'),
                                 trailing: Text(inv.barcode,
                                     style: const TextStyle(
-                                        fontSize: 11,
+                                        fontSize: 12,
                                         color: AppColors.textMuted)),
                               ))
                           .toList(),

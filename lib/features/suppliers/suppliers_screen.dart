@@ -175,7 +175,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
     if (!deleted && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('لا يمكن الحذف — للمورد ديون أو طلبيات مرتبطة'),
-        backgroundColor: AppColors.danger,
+        backgroundColor: AppColors.dangerFill,
       ));
     }
   }

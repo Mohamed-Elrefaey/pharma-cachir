@@ -87,7 +87,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen>
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg),
-      backgroundColor: error ? AppColors.danger : AppColors.primary,
+      backgroundColor: error ? AppColors.dangerFill : AppColors.primaryFill,
     ));
   }
 

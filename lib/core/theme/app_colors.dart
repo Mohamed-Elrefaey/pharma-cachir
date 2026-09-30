@@ -17,7 +17,8 @@ abstract final class AppColors {
   // نصوص
   static const Color textPrimary = Color(0xFFEDF2F7);
   static const Color textSecondary = Color(0xFF9FB0C3);
-  static const Color textMuted = Color(0xFF64748B);
+  // Was #64748B (2.8-3.7:1 on the surfaces); now >= 4.6:1.
+  static const Color textMuted = Color(0xFF8A9BB0);
   static const Color onPrimary = Color(0xFF04281F);
 
   // حدود وفواصل
@@ -29,6 +30,18 @@ abstract final class AppColors {
   static const Color info = secondary;
   static const Color warning = Color(0xFFF5A524);
   static const Color danger = Color(0xFFF31260);
+
+  /// Text-safe variants on the dark surfaces (>= 4.5:1, also on their tints).
+  static const Color dangerText = Color(0xFFFF5C8A);
+  static const Color secondaryText = Color(0xFF4DA3FF);
+
+  /// Snackbar fills behind the light theme text (>= 4.5:1).
+  static const Color primaryFill = Color(0xFF0B6E57);
+  static const Color dangerFill = Color(0xFFD10F52);
+  static const Color warningFill = Color(0xFF8A5A00);
+
+  static Color textOn(Color c) =>
+      c == danger ? dangerText : (c == secondary ? secondaryText : c);
 
   // تدرج لوني فاخر للعناصر البارزة (أزرار رئيسية، بطاقات إحصائية)
   static const LinearGradient primaryGradient = LinearGradient(

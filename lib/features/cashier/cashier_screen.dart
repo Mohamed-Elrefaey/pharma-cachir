@@ -153,7 +153,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
       if (days < 0 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('لا يمكن بيع منتج منتهي الصلاحية — سجّله كتالف أولًا'),
-          backgroundColor: AppColors.danger,
+          backgroundColor: AppColors.dangerFill,
         ));
         return;
       }
@@ -288,7 +288,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
   void _toast(String msg, {bool error = false}) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg),
-      backgroundColor: error ? AppColors.danger : AppColors.primary,
+      backgroundColor: error ? AppColors.dangerFill : AppColors.primaryFill,
     ));
   }
 
@@ -941,11 +941,19 @@ class _ProductsPanelState extends ConsumerState<_ProductsPanel> {
             const SizedBox(height: 6),
             Row(
               children: [
-                Text(Money.format(p.salePriceP),
-                    style: const TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700)),
-                const Spacer(),
+                // Long prices shrink instead of overflowing past the stock badge.
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(Money.format(p.salePriceP),
+                        maxLines: 1,
+                        style: const TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700)),
+                  ),
+                ),
+                const SizedBox(width: 6),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
