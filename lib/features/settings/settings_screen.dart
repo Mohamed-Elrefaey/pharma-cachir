@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/time/app_clock.dart';
 import '../../core/widgets/confirm_dialog.dart';
 import '../../data/database/app_database.dart';
+import '../../data/services/demo_data_seeder.dart';
 import 'printer_settings.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -438,10 +439,45 @@ class _DangerCard extends ConsumerWidget {
               icon: const Icon(Icons.delete_forever_rounded, size: 18),
               label: const Text('إعادة ضبط شاملة'),
             ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => _seedDemo(context, ref),
+              icon: const Icon(Icons.science_rounded, size: 18),
+              label: const Text('تحميل بيانات تجريبية'),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _seedDemo(BuildContext context, WidgetRef ref) async {
+    final db = ref.read(databaseProvider);
+    if (await db.shiftsDao.currentOpenShift() != null) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('أغلق الوردية المفتوحة أولًا'),
+          backgroundColor: AppColors.warning,
+        ));
+      }
+      return;
+    }
+    if (!context.mounted) return;
+    final ok = await showConfirmDialog(
+      context,
+      title: 'بيانات تجريبية',
+      message: 'سيتم إضافة موردين ومنتجات وطلبيات وورديات ومبيعات وهمية '
+          'لآخر أسبوعين. يُفضَّل استخدامها على نظام فارغ.',
+      confirmLabel: 'تحميل',
+    );
+    if (!ok) return;
+    await DemoDataSeeder.seed(db, nowUtc: ref.read(appClockProvider).nowUtc());
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('تم تحميل البيانات التجريبية'),
+        backgroundColor: AppColors.success,
+      ));
+    }
   }
 
   Future<void> _reset(BuildContext context, WidgetRef ref) async {
