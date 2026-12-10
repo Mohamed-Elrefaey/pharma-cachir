@@ -1,44 +1,59 @@
-# PharmaPOS — نظام كاشير وإدارة صيدلية
+# PharmaPOS
 
-نظام نقاط بيع (POS) متكامل للصيدليات المصرية، يعمل بالكامل دون إنترنت على Windows.
+Point of sale and inventory for Egyptian pharmacies, built with Flutter for Windows and made to run fully offline on the shop machine.
 
-## المميزات
-- **كاشير سريع** يدعم قارئ الباركود (التقاط عام دون تحديد خانة البحث)، خصم بالجنيه، رقم روشتة، بيع بالسالب، ومنع بيع المنتهي.
-- **مخزون موحّد** مع دفعات صلاحية (خصم FIFO)، تنبيهات نقص وصلاحية، وتسويات جرد موثّقة.
-- **منتجات** بباركود وبدون (كود داخلي EAN-13 بادئة 200)، استيراد/تصدير Excel بشيتين.
-- **موردون وطلبيات شراء** بدورة حالات كاملة، استلام جزئي/كامل، وحسابات آجلة.
-- **ورديات** بترقيم يومي، تقرير Z، واسترداد تلقائي بعد الانهيار.
-- **طباعة حرارية** ESC/POS raster (576px) تدعم العربية عبر WinSpool.
-- **تقارير** حية ولوحة رئيسية، ونسخ احتياطي تلقائي (آخر 7 نسخ).
+![logo](assets/images/logopharma.png)
 
-## البنية التقنية
-- **Flutter** (Windows Desktop) + **Riverpod** لإدارة الحالة.
-- **Drift/SQLite** على Isolate خلفي — كل الأسعار بالقروش (int)، كل العمليات معاملات ذرّية.
-- **win32 FFI** للطباعة الخام، **excel** للاستيراد/التصدير.
-- توقيت مصر (UTC+2/+3) عبر ساعة داخلية مركزية (`AppClock`).
+## What it does
 
-## التشغيل
+- Fast cashier: global barcode capture, discount in EGP, prescription number, negative sales, blocked expired items
+- Unified inventory with expiry batches and FIFO deduction, low stock and expiry alerts, documented stocktakes
+- Products with or without a barcode (internal EAN-13 with the 200 prefix), Excel import and export
+- Suppliers and purchase orders with a full status flow, partial or full receiving, credit balances
+- Shifts with daily numbering, Z report, automatic recovery after a crash
+- Thermal ESC/POS raster printing (576 px) with Arabic through WinSpool
+- Live reports, dashboard, and automatic backups keeping the last 7
+
+## Tech stack
+
+- Flutter (Windows desktop) with Riverpod
+- Drift and SQLite on a background isolate, prices stored as integers in piastres, every operation in a transaction
+- `win32` FFI for raw printing, `excel` for import and export, `crypto` for PIN hashing
+- Egypt time handled by a single `AppClock`
+
+## Project structure
+
+```
+lib/
+  core/     printing, security, services, theme, time, utils, widgets
+  data/     Drift database, tables, DAOs, Excel service
+  features/ cashier, admin shell, products, inventory, suppliers, reports, settings
+pharma installer/   Inno Setup script, icon, VC++ redistributable, built setup exe
+test/               unit and acceptance tests
+```
+
+## Run it
+
 ```powershell
 flutter pub get
-dart run build_runner build      # توليد كود Drift
-flutter run -d windows           # تشغيل
-flutter test                     # 48 اختبارًا
+dart run build_runner build
+flutter run -d windows
+flutter test
 ```
-الرقم السري الافتراضي للمدير: `1234` (يُغيَّر من الإعدادات).
 
-## البناء والتوزيع
-راجع [installer/README.md](installer/README.md) لبناء مثبّت Inno Setup (EXE واحد).
+The default admin PIN is `1234` and can be changed from settings.
 
-## معايير القبول (كلها مغطّاة باختبارات)
-| # | المعيار | الاختبار |
-|---|---|---|
-| 1 | المسح يضيف الصنف للفاتورة | `acceptance_test.dart` |
-| 2 | خصم FIFO من الدفعة الأقرب انتهاءً | `fifo_test.dart` |
-| 3 | استلام جزئي يغيّر حالة الطلبية | `suppliers_test.dart` |
-| 4 | الاستلام يضيف للآجل | `suppliers_test.dart` |
-| 5 | الدفعة تُخصم من الآجل | `suppliers_test.dart` |
-| 6 | حفظ/بحث رقم الروشتة | `sales_test.dart` / `reports_test.dart` |
-| 7 | استرداد الوردية بعد الانهيار | `acceptance_test.dart` |
-| 8 | تصدير/استيراد Excel بلا تكرار | `excel_test.dart` |
+## Build and install
 
-_من إعداد Cortex Studio._
+`pharma installer/pharma_cachir.iss` builds a single setup exe with Inno Setup and bundles the VC++ redistributable. A built `PharmaPOSSetup.exe` is already in `pharma installer/output/`.
+
+## Tests
+
+The acceptance criteria (barcode add, FIFO deduction, partial receiving, credit balance, prescription search, shift recovery, Excel round trip) each have a test under `test/`.
+
+## Author
+
+Built by [Mohamed Elrefaey](https://github.com/Mohamed-Elrefaey), Flutter developer.
+[LinkedIn](https://www.linkedin.com/in/mohamed-elrefaey-flutter/) · [Portfolio](https://mohamedelrefaey.surge.sh)
+
+The original Arabic documentation is kept in [README.ar.md](README.ar.md).
