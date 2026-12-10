@@ -1,5 +1,7 @@
 # PharmaPOS
 
+[Download the Windows demo](https://github.com/Mohamed-Elrefaey/pharma-cachir/releases/download/v1.0-demo/PharmaPOS-windows-demo.zip). It is a debug-signed sideload build with no printer support, and it needs no GitHub account.
+
 Point of sale and inventory for Egyptian pharmacies, built with Flutter for Windows and made to run fully offline on the shop machine.
 
 ![logo](assets/images/logopharma.png)
