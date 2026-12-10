@@ -55,5 +55,3 @@ The acceptance criteria (barcode add, FIFO deduction, partial receiving, credit 
 
 Built by [Mohamed Elrefaey](https://github.com/Mohamed-Elrefaey), Flutter developer.
 [LinkedIn](https://www.linkedin.com/in/mohamed-elrefaey-flutter/) · [Portfolio](https://mohamedelrefaey.surge.sh)
-
-The original Arabic documentation is kept in [README.ar.md](README.ar.md).
