@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:ffi/ffi.dart';
 import 'package:win32/win32.dart';
 
+const bool _demoMode = bool.fromEnvironment('DEMO_MODE');
+
 /// إرسال بايتات ESC/POS الخام مباشرة لطابعة Windows عبر WinSpool (FFI).
 /// datatype = RAW حتى لا يتدخّل تعريف الطابعة في البيانات — متطلب PRN-02.
 abstract final class WinSpool {
@@ -44,6 +46,7 @@ abstract final class WinSpool {
 
   /// إرسال بيانات خام لطابعة باسمها. يعيد true عند النجاح.
   static bool sendRaw(String printerName, Uint8List data) {
+    if (_demoMode) return true;
     if (!Platform.isWindows) return false;
 
     final phPrinter = calloc<HANDLE>();
