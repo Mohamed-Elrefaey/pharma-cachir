@@ -57,7 +57,8 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
   Future<void> _loadLayout() async {
     final db = ref.read(databaseProvider);
     final ratio = double.tryParse(
-        await db.getSetting(SettingKeys.cashierSplitRatio) ?? '0.42');
+      await db.getSetting(SettingKeys.cashierSplitRatio) ?? '0.42',
+    );
     final collapsed =
         (await db.getSetting(SettingKeys.cashierProductsCollapsed)) == '1';
     if (mounted) {
@@ -71,9 +72,14 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
 
   void _saveLayout() {
     final db = ref.read(databaseProvider);
-    db.setSetting(SettingKeys.cashierSplitRatio, _splitRatio.toStringAsFixed(3));
-    db.setSetting(SettingKeys.cashierProductsCollapsed,
-        _productsCollapsed ? '1' : '0');
+    db.setSetting(
+      SettingKeys.cashierSplitRatio,
+      _splitRatio.toStringAsFixed(3),
+    );
+    db.setSetting(
+      SettingKeys.cashierProductsCollapsed,
+      _productsCollapsed ? '1' : '0',
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -92,8 +98,9 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
       builder: (_) => AlertDialog(
         title: const Text('وردية مفتوحة سابقًا'),
         content: Text(
-            'تم العثور على وردية «${shift.cashierName}» (رقم ${shift.dailyNumber}) '
-            'لم تُغلق. هل تريد استئنافها أم إغلاقها بتقرير؟'),
+          'تم العثور على وردية «${shift.cashierName}» (رقم ${shift.dailyNumber}) '
+          'لم تُغلق. هل تريد استئنافها أم إغلاقها بتقرير؟',
+        ),
         actions: [
           OutlinedButton(
             onPressed: () => Navigator.pop(context, false),
@@ -151,17 +158,22 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
     if (nearest != null) {
       final days = EgyptTime.daysUntil(clock.nowEgypt(), nearest);
       if (days < 0 && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('لا يمكن بيع منتج منتهي الصلاحية — سجّله كتالف أولًا'),
-          backgroundColor: AppColors.dangerFill,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'لا يمكن بيع منتج منتهي الصلاحية — سجّله كتالف أولًا',
+            ),
+            backgroundColor: AppColors.dangerFill,
+          ),
+        );
         return;
       }
     }
 
     final stock = await inv.currentStock(product.id);
     final inCart = ref.read(cartControllerProvider).qtyOf(product.id);
-    final available = stock - inCart; // المتاح = الرصيد − ما في الفاتورة (POS-08)
+    final available =
+        stock - inCart; // المتاح = الرصيد − ما في الفاتورة (POS-08)
     final warningsOn =
         (await db.getSetting(SettingKeys.lowStockWarnings)) != '0';
 
@@ -177,7 +189,9 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
       if (!proceed) return;
     }
 
-    ref.read(cartControllerProvider.notifier).addProduct(
+    ref
+        .read(cartControllerProvider.notifier)
+        .addProduct(
           productId: product.id,
           nameAr: product.nameAr,
           unitPriceP: product.salePriceP,
@@ -196,7 +210,9 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
     try {
       final controller = ref.read(cartControllerProvider.notifier);
       final clock = ref.read(appClockProvider);
-      final invoice = await ref.read(salesDaoProvider).checkout(
+      final invoice = await ref
+          .read(salesDaoProvider)
+          .checkout(
             shiftId: shift.id,
             cashierName: shift.cashierName,
             lines: controller.toSaleLines(),
@@ -205,12 +221,14 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
             nowUtc: clock.nowUtc(),
           );
       controller.clear();
-      final outcome =
-          await ref.read(receiptPrinterProvider).printInvoice(invoice.id);
+      final outcome = await ref
+          .read(receiptPrinterProvider)
+          .printInvoice(invoice.id);
       if (mounted) {
         _toast(
-            'تم البيع — فاتورة #${invoice.shiftSerial} بقيمة ${Money.format(invoice.totalP)}'
-            '${outcome == PrintOutcome.previewOnly ? ' (الطباعة تُفعّل في المرحلة 3)' : ''}');
+          'تم البيع — فاتورة #${invoice.shiftSerial} بقيمة ${Money.format(invoice.totalP)}'
+          '${outcome == PrintOutcome.previewOnly ? ' (الطباعة تُفعّل في المرحلة 3)' : ''}',
+        );
       }
     } catch (e) {
       if (mounted) _toast('تعذّر إتمام البيع: $e', error: true);
@@ -225,7 +243,9 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
     if (shift == null || cart.isEmpty || _busy) return;
     final controller = ref.read(cartControllerProvider.notifier);
     final clock = ref.read(appClockProvider);
-    await ref.read(salesDaoProvider).holdInvoice(
+    await ref
+        .read(salesDaoProvider)
+        .holdInvoice(
           shiftId: shift.id,
           cashierName: shift.cashierName,
           lines: controller.toSaleLines(),
@@ -263,11 +283,14 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
   }
 
   Future<void> _closeShift({bool reasonCrash = false}) async {
-    final shift = ref.read(openShiftProvider).valueOrNull ??
+    final shift =
+        ref.read(openShiftProvider).valueOrNull ??
         await ref.read(shiftsDaoProvider).currentOpenShift();
     if (shift == null) return;
     final clock = ref.read(appClockProvider);
-    final report = await ref.read(shiftsDaoProvider).closeShift(
+    final report = await ref
+        .read(shiftsDaoProvider)
+        .closeShift(
           shiftId: shift.id,
           nowUtc: clock.nowUtc(),
           reason: reasonCrash
@@ -286,10 +309,12 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
   }
 
   void _toast(String msg, {bool error = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(msg),
-      backgroundColor: error ? AppColors.dangerFill : AppColors.primaryFill,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: error ? AppColors.dangerFill : AppColors.primaryFill,
+      ),
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -302,8 +327,7 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
     final now = ref.read(appClockProvider).nowEgypt();
     final date = intl.DateFormat('EEEE d MMMM yyyy', 'ar').format(now);
     final time = intl.DateFormat('hh:mm:ss a', 'ar').format(now);
-    final heldCount =
-        ref.watch(heldInvoicesProvider).valueOrNull?.length ?? 0;
+    final heldCount = ref.watch(heldInvoicesProvider).valueOrNull?.length ?? 0;
 
     return CallbackShortcuts(
       bindings: {
@@ -335,7 +359,9 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
                             const Center(child: CircularProgressIndicator()),
                         error: (e, _) => Center(child: Text('خطأ: $e')),
                         data: (shift) => shift == null
-                            ? _ShiftGate(onOpen: () => showOpenShiftDialog(context))
+                            ? _ShiftGate(
+                                onOpen: () => showOpenShiftDialog(context),
+                              )
                             : _buildPos(),
                       ),
               ),
@@ -347,40 +373,43 @@ class _CashierScreenState extends ConsumerState<CashierScreen> {
   }
 
   Widget _buildPos() {
-    return LayoutBuilder(builder: (context, constraints) {
-      final invoiceWidth = _productsCollapsed
-          ? constraints.maxWidth
-          : constraints.maxWidth * _splitRatio;
-      return Row(
-        children: [
-          SizedBox(
-            width: invoiceWidth,
-            child: _InvoicePanel(
-              busy: _busy,
-              onPay: _pay,
-              onHold: _hold,
-              onCancel: _cancel,
-              productsCollapsed: _productsCollapsed,
-              onToggleProducts: () {
-                setState(() => _productsCollapsed = !_productsCollapsed);
-                _saveLayout();
-              },
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final invoiceWidth = _productsCollapsed
+            ? constraints.maxWidth
+            : constraints.maxWidth * _splitRatio;
+        return Row(
+          children: [
+            SizedBox(
+              width: invoiceWidth,
+              child: _InvoicePanel(
+                busy: _busy,
+                onPay: _pay,
+                onHold: _hold,
+                onCancel: _cancel,
+                productsCollapsed: _productsCollapsed,
+                onToggleProducts: () {
+                  setState(() => _productsCollapsed = !_productsCollapsed);
+                  _saveLayout();
+                },
+              ),
             ),
-          ),
-          if (!_productsCollapsed) ...[
-            _Divider(onDrag: (dx) {
-              setState(() {
-                _splitRatio =
-                    (_splitRatio + dx / constraints.maxWidth).clamp(0.25, 0.75);
-              });
-            }, onEnd: _saveLayout),
-            Expanded(
-              child: _ProductsPanel(onPick: _addProduct),
-            ),
+            if (!_productsCollapsed) ...[
+              _Divider(
+                onDrag: (dx) {
+                  setState(() {
+                    _splitRatio = (_splitRatio + dx / constraints.maxWidth)
+                        .clamp(0.25, 0.75);
+                  });
+                },
+                onEnd: _saveLayout,
+              ),
+              Expanded(child: _ProductsPanel(onPick: _addProduct)),
+            ],
           ],
-        ],
-      );
-    });
+        );
+      },
+    );
   }
 
   @override
@@ -434,12 +463,14 @@ class _TopBar extends StatelessWidget {
               gradient: AppColors.heroGradient,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.local_pharmacy_rounded,
-                color: Colors.white, size: 20),
+            child: const Icon(
+              Icons.local_pharmacy_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 12),
-          Text('PharmaPOS',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text('PharmaPOS', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(width: 20),
           _Chip(icon: Icons.schedule_rounded, label: time),
           const SizedBox(width: 8),
@@ -470,7 +501,7 @@ class _TopBar extends StatelessWidget {
               onTap: onCloseShift,
             ),
           ] else
-            _Chip(
+            const _Chip(
               icon: Icons.badge_outlined,
               label: 'لا توجد وردية مفتوحة',
               color: AppColors.textMuted,
@@ -510,17 +541,21 @@ class _ShiftGate extends StatelessWidget {
               borderRadius: BorderRadius.circular(32),
               boxShadow: AppColors.glow(AppColors.primary, opacity: .3),
             ),
-            child: const Icon(Icons.point_of_sale_rounded,
-                size: 52, color: Colors.white),
+            child: const Icon(
+              Icons.point_of_sale_rounded,
+              size: 52,
+              color: Colors.white,
+            ),
           ),
           const SizedBox(height: 28),
           Text('ابدأ يومك', style: Theme.of(context).textTheme.displayLarge),
           const SizedBox(height: 8),
-          Text('افتح وردية للبدء في البيع',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyLarge
-                  ?.copyWith(color: AppColors.textSecondary)),
+          Text(
+            'افتح وردية للبدء في البيع',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
+          ),
           const SizedBox(height: 28),
           ElevatedButton.icon(
             onPressed: onOpen,
@@ -607,17 +642,21 @@ class _InvoicePanelState extends ConsumerState<_InvoicePanel> {
         children: [
           const Icon(Icons.receipt_long_rounded, color: AppColors.primary),
           const SizedBox(width: 10),
-          Text('الفاتورة الحالية',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'الفاتورة الحالية',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const Spacer(),
           IconButton(
             tooltip: widget.productsCollapsed
                 ? 'إظهار المنتجات'
                 : 'إخفاء المنتجات (توسيع الفاتورة)',
             onPressed: widget.onToggleProducts,
-            icon: Icon(widget.productsCollapsed
-                ? Icons.view_sidebar_rounded
-                : Icons.chevron_left_rounded),
+            icon: Icon(
+              widget.productsCollapsed
+                  ? Icons.view_sidebar_rounded
+                  : Icons.chevron_left_rounded,
+            ),
           ),
         ],
       ),
@@ -629,21 +668,24 @@ class _InvoicePanelState extends ConsumerState<_InvoicePanel> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.qr_code_scanner_rounded,
-              size: 56, color: AppColors.textMuted),
+          const Icon(
+            Icons.qr_code_scanner_rounded,
+            size: 56,
+            color: AppColors.textMuted,
+          ),
           const SizedBox(height: 16),
-          Text('امسح باركود المنتج للبدء',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyLarge
-                  ?.copyWith(color: AppColors.textSecondary)),
+          Text(
+            'امسح باركود المنتج للبدء',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary),
+          ),
         ],
       ),
     );
   }
 
-  Widget _line(
-      BuildContext context, CartController controller, CartLine line) {
+  Widget _line(BuildContext context, CartController controller, CartLine line) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
@@ -652,24 +694,35 @@ class _InvoicePanelState extends ConsumerState<_InvoicePanel> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(line.nameAr,
-                    style: const TextStyle(fontWeight: FontWeight.w500)),
-                Text(Money.format(line.unitPriceP),
-                    style: const TextStyle(
-                        fontSize: 12, color: AppColors.textMuted)),
+                Text(
+                  line.nameAr,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+                Text(
+                  Money.format(line.unitPriceP),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                  ),
+                ),
               ],
             ),
           ),
           _qtyStepper(controller, line),
           SizedBox(
             width: 92,
-            child: Text(Money.format(line.totalP),
-                textAlign: TextAlign.end,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(
+              Money.format(line.totalP),
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
           IconButton(
-            icon: const Icon(Icons.close_rounded,
-                size: 18, color: AppColors.textMuted),
+            icon: const Icon(
+              Icons.close_rounded,
+              size: 18,
+              color: AppColors.textMuted,
+            ),
             onPressed: () => controller.removeLine(line.productId),
           ),
         ],
@@ -687,16 +740,22 @@ class _InvoicePanelState extends ConsumerState<_InvoicePanel> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _stepBtn(Icons.remove_rounded,
-              () => controller.setQuantity(line.productId, line.quantity - 1)),
+          _stepBtn(
+            Icons.remove_rounded,
+            () => controller.setQuantity(line.productId, line.quantity - 1),
+          ),
           SizedBox(
             width: 36,
-            child: Text('${line.quantity}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(
+              '${line.quantity}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
-          _stepBtn(Icons.add_rounded,
-              () => controller.setQuantity(line.productId, line.quantity + 1)),
+          _stepBtn(
+            Icons.add_rounded,
+            () => controller.setQuantity(line.productId, line.quantity + 1),
+          ),
         ],
       ),
     );
@@ -714,7 +773,10 @@ class _InvoicePanelState extends ConsumerState<_InvoicePanel> {
   }
 
   Widget _totalsAndActions(
-      BuildContext context, CartState cart, CartController controller) {
+    BuildContext context,
+    CartState cart,
+    CartController controller,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
@@ -756,20 +818,27 @@ class _InvoicePanelState extends ConsumerState<_InvoicePanel> {
           const SizedBox(height: 14),
           _totalRow('الإجمالي الفرعي', Money.format(cart.subtotalP)),
           if (cart.effectiveDiscountP > 0)
-            _totalRow('الخصم', '− ${Money.format(cart.effectiveDiscountP)}',
-                color: AppColors.warning),
+            _totalRow(
+              'الخصم',
+              '− ${Money.format(cart.effectiveDiscountP)}',
+              color: AppColors.warning,
+            ),
           const SizedBox(height: 6),
           Row(
             children: [
-              const Text('الإجمالي',
-                  style:
-                      TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const Text(
+                'الإجمالي',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
               const Spacer(),
-              Text(Money.format(cart.totalP),
-                  style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primary)),
+              Text(
+                Money.format(cart.totalP),
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -803,11 +872,18 @@ class _InvoicePanelState extends ConsumerState<_InvoicePanel> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white))
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
                   : const Icon(Icons.payments_rounded),
-              label: Text('دفع (F12) — ${Money.format(cart.totalP)}',
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w700)),
+              label: Text(
+                'دفع (F12) — ${Money.format(cart.totalP)}',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
         ],
@@ -822,7 +898,10 @@ class _InvoicePanelState extends ConsumerState<_InvoicePanel> {
         children: [
           Text(label, style: const TextStyle(color: AppColors.textSecondary)),
           const Spacer(),
-          Text(value, style: TextStyle(fontWeight: FontWeight.w600, color: color)),
+          Text(
+            value,
+            style: TextStyle(fontWeight: FontWeight.w600, color: color),
+          ),
         ],
       ),
     );
@@ -893,18 +972,21 @@ class _ProductsPanelState extends ConsumerState<_ProductsPanel> {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: Text('خطأ: $e')),
               data: (rows) => rows.isEmpty
-                  ? Center(
-                      child: Text('لا توجد منتجات',
-                          style: TextStyle(color: AppColors.textMuted)))
+                  ? const Center(
+                      child: Text(
+                        'لا توجد منتجات',
+                        style: TextStyle(color: AppColors.textMuted),
+                      ),
+                    )
                   : GridView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                       gridDelegate:
                           const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 220,
-                        mainAxisExtent: 108,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                      ),
+                            maxCrossAxisExtent: 220,
+                            mainAxisExtent: 108,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                          ),
                       itemCount: rows.length,
                       itemBuilder: (context, i) =>
                           _productCard(rows[i].product, rows[i].stock),
@@ -932,11 +1014,15 @@ class _ProductsPanelState extends ConsumerState<_ProductsPanel> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Text(p.nameAr,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 13.5)),
+              child: Text(
+                p.nameAr,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13.5,
+                ),
+              ),
             ),
             const SizedBox(height: 6),
             Row(
@@ -946,28 +1032,35 @@ class _ProductsPanelState extends ConsumerState<_ProductsPanel> {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(Money.format(p.salePriceP),
-                        maxLines: 1,
-                        style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700)),
+                    child: Text(
+                      Money.format(p.salePriceP),
+                      maxLines: 1,
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 6),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: (low ? AppColors.warning : AppColors.textSecondary)
                         .withValues(alpha: .14),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text('$stock',
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color:
-                              low ? AppColors.warning : AppColors.textSecondary)),
+                  child: Text(
+                    '$stock',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: low ? AppColors.warning : AppColors.textSecondary,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -1004,12 +1097,7 @@ class _Divider extends StatelessWidget {
         child: Container(
           width: 8,
           color: Colors.transparent,
-          child: Center(
-            child: Container(
-              width: 2,
-              color: AppColors.border,
-            ),
-          ),
+          child: Center(child: Container(width: 2, color: AppColors.border)),
         ),
       ),
     );
@@ -1017,8 +1105,11 @@ class _Divider extends StatelessWidget {
 }
 
 class _ActionButton extends StatelessWidget {
-  const _ActionButton(
-      {required this.icon, required this.label, required this.onTap});
+  const _ActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;

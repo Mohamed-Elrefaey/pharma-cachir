@@ -30,8 +30,10 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
         children: [
           Row(
             children: [
-              Text('الموردون',
-                  style: Theme.of(context).textTheme.headlineMedium),
+              Text(
+                'الموردون',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
               const Spacer(),
               ElevatedButton.icon(
                 onPressed: () => showSupplierFormDialog(context),
@@ -54,8 +56,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
           Expanded(
             child: Card(
               child: async.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => Center(child: Text('خطأ: $e')),
                 data: (list) => list.isEmpty
                     ? _empty()
@@ -81,33 +82,35 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
   }
 
   Widget _empty() => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.local_shipping_outlined,
-                size: 56, color: AppColors.textMuted),
-            const SizedBox(height: 12),
-            Text('لا يوجد موردون',
-                style: Theme.of(context).textTheme.titleMedium),
-          ],
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(
+          Icons.local_shipping_outlined,
+          size: 56,
+          color: AppColors.textMuted,
         ),
-      );
+        const SizedBox(height: 12),
+        Text('لا يوجد موردون', style: Theme.of(context).textTheme.titleMedium),
+      ],
+    ),
+  );
 
   Widget _header() => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        decoration: const BoxDecoration(
-          color: AppColors.surfaceRaised,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
-        ),
-        child: Row(
-          children: const [
-            Expanded(flex: 3, child: _H('المورد')),
-            Expanded(flex: 2, child: _H('التليفون')),
-            Expanded(flex: 2, child: _H('الديون المستحقة')),
-            SizedBox(width: 96, child: _H('إجراءات')),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+    decoration: const BoxDecoration(
+      color: AppColors.surfaceRaised,
+      borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+    ),
+    child: const Row(
+      children: [
+        Expanded(flex: 3, child: _H('المورد')),
+        Expanded(flex: 2, child: _H('التليفون')),
+        Expanded(flex: 2, child: _H('الديون المستحقة')),
+        SizedBox(width: 96, child: _H('إجراءات')),
+      ],
+    ),
+  );
 
   Widget _row(Supplier s) {
     return InkWell(
@@ -118,23 +121,28 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
           children: [
             Expanded(
               flex: 3,
-              child: Text(s.name,
-                  style: const TextStyle(fontWeight: FontWeight.w500)),
+              child: Text(
+                s.name,
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
             ),
             Expanded(
               flex: 2,
-              child: Text(s.phone ?? '—',
-                  style: const TextStyle(color: AppColors.textSecondary)),
+              child: Text(
+                s.phone ?? '—',
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
             ),
             Expanded(
               flex: 2,
               child: Text(
                 Money.format(s.creditBalanceP),
                 style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: s.creditBalanceP > 0
-                        ? AppColors.warning
-                        : AppColors.primary),
+                  fontWeight: FontWeight.w700,
+                  color: s.creditBalanceP > 0
+                      ? AppColors.warning
+                      : AppColors.primary,
+                ),
               ),
             ),
             SizedBox(
@@ -149,8 +157,11 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
                   ),
                   IconButton(
                     tooltip: 'حذف',
-                    icon: const Icon(Icons.delete_outline_rounded,
-                        size: 18, color: AppColors.danger),
+                    icon: const Icon(
+                      Icons.delete_outline_rounded,
+                      size: 18,
+                      color: AppColors.danger,
+                    ),
                     onPressed: () => _delete(s),
                   ),
                 ],
@@ -173,10 +184,12 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
     if (!ok) return;
     final deleted = await ref.read(suppliersDaoProvider).deleteSupplier(s.id);
     if (!deleted && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('لا يمكن الحذف — للمورد ديون أو طلبيات مرتبطة'),
-        backgroundColor: AppColors.dangerFill,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('لا يمكن الحذف — للمورد ديون أو طلبيات مرتبطة'),
+          backgroundColor: AppColors.dangerFill,
+        ),
+      );
     }
   }
 
@@ -192,9 +205,12 @@ class _H extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 13,
-          color: AppColors.textSecondary));
+  Widget build(BuildContext context) => Text(
+    text,
+    style: const TextStyle(
+      fontWeight: FontWeight.w600,
+      fontSize: 13,
+      color: AppColors.textSecondary,
+    ),
+  );
 }

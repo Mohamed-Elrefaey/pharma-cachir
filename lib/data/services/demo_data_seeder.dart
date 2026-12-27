@@ -25,37 +25,93 @@ abstract final class DemoDataSeeder {
     ];
     final supplierIds = <int>[];
     for (final s in supplierData) {
-      supplierIds.add(await db.suppliersDao.addSupplier(
-        SuppliersCompanion.insert(
-          name: s.$1,
-          phone: Value(s.$2),
-          address: Value(s.$3),
-          createdAt: start,
+      supplierIds.add(
+        await db.suppliersDao.addSupplier(
+          SuppliersCompanion.insert(
+            name: s.$1,
+            phone: Value(s.$2),
+            address: Value(s.$3),
+            createdAt: start,
+          ),
         ),
-      ));
+      );
     }
 
     // --------------------------------------------------------------- منتجات
     // (اسم عربي، اسم إنجليزي، فئة، شركة، تكلفة ج، بيع ج، كمية، شهور صلاحية)
     const productData = [
-      ('بانادول أدفانس 500 مجم', 'Panadol Advance', 'مسكنات', 'GSK', 38, 45, 120, 18),
+      (
+        'بانادول أدفانس 500 مجم',
+        'Panadol Advance',
+        'مسكنات',
+        'GSK',
+        38,
+        45,
+        120,
+        18,
+      ),
       ('بانادول إكسترا', 'Panadol Extra', 'مسكنات', 'GSK', 42, 50, 90, 20),
       ('كتافلام 50 مجم', 'Cataflam 50mg', 'مسكنات', 'Novartis', 52, 62, 60, 14),
       ('بروفين 400 مجم', 'Brufen 400mg', 'مسكنات', 'Abbott', 30, 36, 80, 16),
       ('أوجمنتين 1 جم', 'Augmentin 1g', 'مضادات حيوية', 'GSK', 95, 112, 40, 12),
-      ('زيثروماكس 500 مجم', 'Zithromax 500mg', 'مضادات حيوية', 'Pfizer', 120, 140, 25, 10),
-      ('فلاجيل 500 مجم', 'Flagyl 500mg', 'مضادات حيوية', 'Sanofi', 22, 27, 50, 24),
+      (
+        'زيثروماكس 500 مجم',
+        'Zithromax 500mg',
+        'مضادات حيوية',
+        'Pfizer',
+        120,
+        140,
+        25,
+        10,
+      ),
+      (
+        'فلاجيل 500 مجم',
+        'Flagyl 500mg',
+        'مضادات حيوية',
+        'Sanofi',
+        22,
+        27,
+        50,
+        24,
+      ),
       ('كونكور 5 مجم', 'Concor 5mg', 'قلب وضغط', 'Merck', 60, 72, 45, 20),
       ('نورفاسك 5 مجم', 'Norvasc 5mg', 'قلب وضغط', 'Pfizer', 85, 98, 30, 18),
       ('جلوكوفاج 850 مجم', 'Glucophage 850mg', 'سكر', 'Merck', 28, 34, 70, 22),
       ('أماريل 2 مجم', 'Amaryl 2mg', 'سكر', 'Sanofi', 70, 82, 8, 15),
-      ('نيكسيوم 40 مجم', 'Nexium 40mg', 'جهاز هضمي', 'AstraZeneca', 150, 175, 20, 12),
+      (
+        'نيكسيوم 40 مجم',
+        'Nexium 40mg',
+        'جهاز هضمي',
+        'AstraZeneca',
+        150,
+        175,
+        20,
+        12,
+      ),
       ('موتيليوم', 'Motilium', 'جهاز هضمي', 'Janssen', 35, 42, 5, 2),
       ('كلاريتين 10 مجم', 'Claritine 10mg', 'حساسية', 'Bayer', 40, 48, 55, 20),
       ('تلفاست 180 مجم', 'Telfast 180mg', 'حساسية', 'Sanofi', 75, 88, 3, 1),
       ('سنترم فيتامينات', 'Centrum', 'فيتامينات', 'Pfizer', 220, 260, 15, 24),
-      ('فيتامين سي 1000 فوار', 'Vitamin C 1000', 'فيتامينات', 'Bayer', 55, 65, 60, 18),
-      ('أوتريفين بخاخ أطفال', 'Otrivin Kids', 'برد وأنفلونزا', 'GSK', 32, 38, 40, 20),
+      (
+        'فيتامين سي 1000 فوار',
+        'Vitamin C 1000',
+        'فيتامينات',
+        'Bayer',
+        55,
+        65,
+        60,
+        18,
+      ),
+      (
+        'أوتريفين بخاخ أطفال',
+        'Otrivin Kids',
+        'برد وأنفلونزا',
+        'GSK',
+        32,
+        38,
+        40,
+        20,
+      ),
       ('كومتركس', 'Comtrex', 'برد وأنفلونزا', 'BMS', 24, 29, 100, 16),
       ('بيبانثين كريم', 'Bepanthen', 'عناية بالبشرة', 'Bayer', 65, 78, 25, 24),
     ];
@@ -120,7 +176,11 @@ abstract final class DemoDataSeeder {
       supplierId: supplierIds[0],
       items: [
         for (final p in products.take(4))
-          PoItemInput(productId: p.id, quantityOrdered: 40, expectedCostP: p.costP),
+          PoItemInput(
+            productId: p.id,
+            quantityOrdered: 40,
+            expectedCostP: p.costP,
+          ),
       ],
       notes: 'طلبية تجريبية مستلمة بالكامل',
       nowUtc: poTime,
@@ -147,7 +207,11 @@ abstract final class DemoDataSeeder {
       supplierId: supplierIds[1],
       items: [
         for (final p in products.skip(4).take(3))
-          PoItemInput(productId: p.id, quantityOrdered: 30, expectedCostP: p.costP),
+          PoItemInput(
+            productId: p.id,
+            quantityOrdered: 30,
+            expectedCostP: p.costP,
+          ),
       ],
       notes: 'طلبية تجريبية مستلمة جزئيًا',
       nowUtc: poTime,
@@ -173,7 +237,11 @@ abstract final class DemoDataSeeder {
       supplierId: supplierIds[2],
       items: [
         for (final p in products.skip(10).take(3))
-          PoItemInput(productId: p.id, quantityOrdered: 24, expectedCostP: p.costP),
+          PoItemInput(
+            productId: p.id,
+            quantityOrdered: 24,
+            expectedCostP: p.costP,
+          ),
       ],
       notes: 'طلبية تجريبية قيد الانتظار',
       nowUtc: nowUtc.subtract(const Duration(days: 1)),
@@ -220,7 +288,9 @@ abstract final class DemoDataSeeder {
           cashierName: shift.cashierName,
           lines: lines,
           discountP: rnd.nextInt(5) == 0 ? (subtotal * 0.05).round() : 0,
-          prescriptionNumber: rnd.nextInt(4) == 0 ? 'RX-${1000 + day * 10 + n}' : null,
+          prescriptionNumber: rnd.nextInt(4) == 0
+              ? 'RX-${1000 + day * 10 + n}'
+              : null,
           nowUtc: t,
         );
       }

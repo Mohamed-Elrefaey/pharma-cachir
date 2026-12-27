@@ -21,8 +21,10 @@ Future<void> showAdjustQuantityDialog(
 }
 
 class _AdjustQuantityDialog extends ConsumerStatefulWidget {
-  const _AdjustQuantityDialog(
-      {required this.product, required this.currentStock});
+  const _AdjustQuantityDialog({
+    required this.product,
+    required this.currentStock,
+  });
 
   final Product product;
   final int currentStock;
@@ -40,12 +42,13 @@ class _AdjustQuantityDialogState extends ConsumerState<_AdjustQuantityDialog> {
   @override
   void initState() {
     super.initState();
-    _controller =
-        TextEditingController(text: widget.currentStock.toString());
+    _controller = TextEditingController(text: widget.currentStock.toString());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _focus.requestFocus();
       _controller.selection = TextSelection(
-          baseOffset: 0, extentOffset: _controller.text.length);
+        baseOffset: 0,
+        extentOffset: _controller.text.length,
+      );
     });
   }
 
@@ -54,7 +57,9 @@ class _AdjustQuantityDialogState extends ConsumerState<_AdjustQuantityDialog> {
     if (newQty == null || _saving) return;
     setState(() => _saving = true);
     final now = ref.read(appClockProvider).nowUtc();
-    await ref.read(inventoryDaoProvider).adjustToQuantity(
+    await ref
+        .read(inventoryDaoProvider)
+        .adjustToQuantity(
           productId: widget.product.id,
           newQuantity: newQty,
           movementType: StockMovementType.manualAdjustment,
@@ -68,17 +73,20 @@ class _AdjustQuantityDialogState extends ConsumerState<_AdjustQuantityDialog> {
   @override
   Widget build(BuildContext context) {
     final newQty = int.tryParse(_controller.text.trim());
-    final delta =
-        newQty == null ? null : newQty - widget.currentStock;
+    final delta = newQty == null ? null : newQty - widget.currentStock;
 
     return AlertDialog(
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.product.nameAr,
-              style: Theme.of(context).textTheme.titleMedium),
-          const Text('تعديل كمية المخزون',
-              style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
+          Text(
+            widget.product.nameAr,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const Text(
+            'تعديل كمية المخزون',
+            style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+          ),
         ],
       ),
       content: SizedBox(
@@ -88,11 +96,15 @@ class _AdjustQuantityDialogState extends ConsumerState<_AdjustQuantityDialog> {
           children: [
             Row(
               children: [
-                const Text('الرصيد الحالي:',
-                    style: TextStyle(color: AppColors.textSecondary)),
+                const Text(
+                  'الرصيد الحالي:',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
                 const Spacer(),
-                Text('${widget.currentStock}',
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(
+                  '${widget.currentStock}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -103,8 +115,7 @@ class _AdjustQuantityDialogState extends ConsumerState<_AdjustQuantityDialog> {
               keyboardType: TextInputType.number,
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _save(),
-              style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
               decoration: const InputDecoration(
                 labelText: 'الرصيد الجديد',
                 prefixIcon: Icon(Icons.tune_rounded, color: AppColors.primary),
@@ -119,8 +130,9 @@ class _AdjustQuantityDialogState extends ConsumerState<_AdjustQuantityDialog> {
                       ? 'ستُضاف $delta قطعة (تسوية جرد)'
                       : 'ستُخصم ${delta.abs()} قطعة (تسوية جرد)',
                   style: TextStyle(
-                      color: delta > 0 ? AppColors.primary : AppColors.warning,
-                      fontSize: 13),
+                    color: delta > 0 ? AppColors.primary : AppColors.warning,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ],

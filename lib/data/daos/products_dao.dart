@@ -13,14 +13,16 @@ class ProductWithStock {
   final int stock;
 }
 
-@DriftAccessor(tables: [
-  Products,
-  StockBalances,
-  ProductBatches,
-  StockMovements,
-  PriceHistory,
-  BarcodeCounters,
-])
+@DriftAccessor(
+  tables: [
+    Products,
+    StockBalances,
+    ProductBatches,
+    StockMovements,
+    PriceHistory,
+    BarcodeCounters,
+  ],
+)
 class ProductsDao extends DatabaseAccessor<AppDatabase>
     with _$ProductsDaoMixin {
   ProductsDao(super.db);
@@ -34,15 +36,18 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
   }) {
     final q = select(products).join([
       leftOuterJoin(
-          stockBalances, stockBalances.productId.equalsExp(products.id)),
-    ])
-      ..where(products.productType.equalsValue(type) & products.isActive);
+        stockBalances,
+        stockBalances.productId.equalsExp(products.id),
+      ),
+    ])..where(products.productType.equalsValue(type) & products.isActive);
 
     if (query.trim().isNotEmpty) {
       final like = '%${query.trim()}%';
-      q.where(products.nameAr.like(like) |
-          products.nameEn.like(like) |
-          products.barcode.like(like));
+      q.where(
+        products.nameAr.like(like) |
+            products.nameEn.like(like) |
+            products.barcode.like(like),
+      );
     }
 
     q
@@ -59,17 +64,21 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  Future<int> countProducts(
-      {required ProductType type, String query = ''}) async {
+  Future<int> countProducts({
+    required ProductType type,
+    String query = '',
+  }) async {
     final count = products.id.count();
     final q = selectOnly(products)
       ..addColumns([count])
       ..where(products.productType.equalsValue(type) & products.isActive);
     if (query.trim().isNotEmpty) {
       final like = '%${query.trim()}%';
-      q.where(products.nameAr.like(like) |
-          products.nameEn.like(like) |
-          products.barcode.like(like));
+      q.where(
+        products.nameAr.like(like) |
+            products.nameEn.like(like) |
+            products.barcode.like(like),
+      );
     }
     final row = await q.getSingle();
     return row.read(count) ?? 0;
@@ -82,26 +91,33 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
   }) {
     final q = select(products).join([
       leftOuterJoin(
-          stockBalances, stockBalances.productId.equalsExp(products.id)),
-    ])
-      ..where(products.isActive);
+        stockBalances,
+        stockBalances.productId.equalsExp(products.id),
+      ),
+    ])..where(products.isActive);
 
     if (query.trim().isNotEmpty) {
       final like = '%${query.trim()}%';
-      q.where(products.nameAr.like(like) |
-          products.nameEn.like(like) |
-          products.barcode.like(like));
+      q.where(
+        products.nameAr.like(like) |
+            products.nameEn.like(like) |
+            products.barcode.like(like),
+      );
     }
     q
       ..orderBy([OrderingTerm.asc(products.nameAr)])
       ..limit(limit);
 
-    return q.watch().map((rows) => rows
-        .map((row) => ProductWithStock(
+    return q.watch().map(
+      (rows) => rows
+          .map(
+            (row) => ProductWithStock(
               product: row.readTable(products),
               stock: row.readTableOrNull(stockBalances)?.quantity ?? 0,
-            ))
-        .toList());
+            ),
+          )
+          .toList(),
+    );
   }
 
   Future<Product?> findById(int id) {
@@ -110,34 +126,43 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
 
   /// كل المنتجات النشطة من نوع محدد مع رصيدها — للتصدير
   Future<List<ProductWithStock>> allByType(ProductType type) async {
-    final rows = await (select(products).join([
-      leftOuterJoin(
-          stockBalances, stockBalances.productId.equalsExp(products.id)),
-    ])
-          ..where(products.productType.equalsValue(type) & products.isActive)
-          ..orderBy([OrderingTerm.asc(products.nameAr)]))
-        .get();
+    final rows =
+        await (select(products).join([
+                leftOuterJoin(
+                  stockBalances,
+                  stockBalances.productId.equalsExp(products.id),
+                ),
+              ])
+              ..where(
+                products.productType.equalsValue(type) & products.isActive,
+              )
+              ..orderBy([OrderingTerm.asc(products.nameAr)]))
+            .get();
     return rows
-        .map((row) => ProductWithStock(
-              product: row.readTable(products),
-              stock: row.readTableOrNull(stockBalances)?.quantity ?? 0,
-            ))
+        .map(
+          (row) => ProductWithStock(
+            product: row.readTable(products),
+            stock: row.readTableOrNull(stockBalances)?.quantity ?? 0,
+          ),
+        )
         .toList();
   }
 
   /// أقرب تاريخ صلاحية لمنتج (للتصدير) — null إن لم توجد دفعات
   Future<DateTime?> nearestExpiryOf(int productId) async {
-    final b = await (select(productBatches)
-          ..where((x) => x.productId.equals(productId))
-          ..orderBy([(x) => OrderingTerm.asc(x.expiryDate)])
-          ..limit(1))
-        .getSingleOrNull();
+    final b =
+        await (select(productBatches)
+              ..where((x) => x.productId.equals(productId))
+              ..orderBy([(x) => OrderingTerm.asc(x.expiryDate)])
+              ..limit(1))
+            .getSingleOrNull();
     return b?.expiryDate;
   }
 
   Future<Product?> findByBarcode(String barcode) {
-    return (select(products)..where((p) => p.barcode.equals(barcode)))
-        .getSingleOrNull();
+    return (select(
+      products,
+    )..where((p) => p.barcode.equals(barcode))).getSingleOrNull();
   }
 
   Future<List<String>> distinctCategories() async {
@@ -164,23 +189,29 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
       final id = await into(products).insert(companion);
       await into(stockBalances).insert(
         StockBalancesCompanion.insert(
-            productId: Value(id), quantity: Value(initialQty)),
+          productId: Value(id),
+          quantity: Value(initialQty),
+        ),
       );
       if (initialQty != 0) {
-        await into(stockMovements).insert(StockMovementsCompanion.insert(
-          productId: id,
-          movementType: StockMovementType.initial,
-          quantityChange: initialQty,
-          createdAt: now,
-          userName: Value(userName),
-        ));
-        if (initialExpiry != null) {
-          await into(productBatches).insert(ProductBatchesCompanion.insert(
+        await into(stockMovements).insert(
+          StockMovementsCompanion.insert(
             productId: id,
-            expiryDate: initialExpiry,
-            quantity: initialQty,
+            movementType: StockMovementType.initial,
+            quantityChange: initialQty,
             createdAt: now,
-          ));
+            userName: Value(userName),
+          ),
+        );
+        if (initialExpiry != null) {
+          await into(productBatches).insert(
+            ProductBatchesCompanion.insert(
+              productId: id,
+              expiryDate: initialExpiry,
+              quantity: initialQty,
+              createdAt: now,
+            ),
+          );
         }
       }
       return id;
@@ -188,20 +219,26 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
   }
 
   /// تعديل سعر البيع مع تسجيله في سجل الأسعار
-  Future<void> updateSalePrice(int productId, int newPriceP,
-      {required DateTime now, String userName = 'المدير'}) {
+  Future<void> updateSalePrice(
+    int productId,
+    int newPriceP, {
+    required DateTime now,
+    String userName = 'المدير',
+  }) {
     return transaction(() async {
-      final product = await (select(products)
-            ..where((p) => p.id.equals(productId)))
-          .getSingle();
+      final product = await (select(
+        products,
+      )..where((p) => p.id.equals(productId))).getSingle();
       if (product.salePriceP == newPriceP) return;
-      await into(priceHistory).insert(PriceHistoryCompanion.insert(
-        productId: productId,
-        oldPriceP: product.salePriceP,
-        newPriceP: newPriceP,
-        userName: Value(userName),
-        changedAt: now,
-      ));
+      await into(priceHistory).insert(
+        PriceHistoryCompanion.insert(
+          productId: productId,
+          oldPriceP: product.salePriceP,
+          newPriceP: newPriceP,
+          userName: Value(userName),
+          changedAt: now,
+        ),
+      );
       await (update(products)..where((p) => p.id.equals(productId))).write(
         ProductsCompanion(salePriceP: Value(newPriceP), updatedAt: Value(now)),
       );

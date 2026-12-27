@@ -41,14 +41,18 @@ class _State extends ConsumerState<_CreatePoDialog> {
     if (_supplierId == null || _items.isEmpty || _saving) return;
     setState(() => _saving = true);
     final now = ref.read(appClockProvider).nowUtc();
-    await ref.read(suppliersDaoProvider).createPurchaseOrder(
+    await ref
+        .read(suppliersDaoProvider)
+        .createPurchaseOrder(
           supplierId: _supplierId!,
           items: _items
-              .map((i) => PoItemInput(
-                    productId: i.productId,
-                    quantityOrdered: i.quantity,
-                    expectedCostP: i.expectedCostP,
-                  ))
+              .map(
+                (i) => PoItemInput(
+                  productId: i.productId,
+                  quantityOrdered: i.quantity,
+                  expectedCostP: i.expectedCostP,
+                ),
+              )
               .toList(),
           nowUtc: now,
         );
@@ -85,12 +89,17 @@ class _State extends ConsumerState<_CreatePoDialog> {
                     initialValue: _supplierId,
                     isExpanded: true,
                     decoration: const InputDecoration(
-                        labelText: 'المورد *',
-                        prefixIcon: Icon(Icons.business_rounded)),
+                      labelText: 'المورد *',
+                      prefixIcon: Icon(Icons.business_rounded),
+                    ),
                     hint: const Text('اختر موردًا'),
                     items: suppliers
-                        .map((s) => DropdownMenuItem(
-                            value: s.id, child: Text(s.name)))
+                        .map(
+                          (s) => DropdownMenuItem(
+                            value: s.id,
+                            child: Text(s.name),
+                          ),
+                        )
                         .toList(),
                     onChanged: (v) => setState(() => _supplierId = v),
                   ),
@@ -99,8 +108,9 @@ class _State extends ConsumerState<_CreatePoDialog> {
                     controller: _productSearch,
                     onChanged: (v) => setState(() => _query = v),
                     decoration: const InputDecoration(
-                        labelText: 'ابحث عن صنف لإضافته',
-                        prefixIcon: Icon(Icons.search_rounded)),
+                      labelText: 'ابحث عن صنف لإضافته',
+                      prefixIcon: Icon(Icons.search_rounded),
+                    ),
                   ),
                 ],
               ),
@@ -119,8 +129,10 @@ class _State extends ConsumerState<_CreatePoDialog> {
                           dense: true,
                           title: Text(r.product.nameAr),
                           subtitle: Text(r.product.barcode),
-                          trailing: const Icon(Icons.add_circle_outline_rounded,
-                              color: AppColors.primary),
+                          trailing: const Icon(
+                            Icons.add_circle_outline_rounded,
+                            color: AppColors.primary,
+                          ),
                           onTap: () =>
                               _addProduct(r.product.id, r.product.nameAr),
                         ),
@@ -131,9 +143,12 @@ class _State extends ConsumerState<_CreatePoDialog> {
             const Divider(height: 1),
             Expanded(
               child: _items.isEmpty
-                  ? Center(
-                      child: Text('أضف أصنافًا للطلبية',
-                          style: TextStyle(color: AppColors.textMuted)))
+                  ? const Center(
+                      child: Text(
+                        'أضف أصنافًا للطلبية',
+                        style: TextStyle(color: AppColors.textMuted),
+                      ),
+                    )
                   : ListView.builder(
                       padding: const EdgeInsets.all(16),
                       itemCount: _items.length,
@@ -145,13 +160,14 @@ class _State extends ConsumerState<_CreatePoDialog> {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  Text('${_items.length} صنف',
-                      style: const TextStyle(color: AppColors.textSecondary)),
+                  Text(
+                    '${_items.length} صنف',
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
                   const Spacer(),
                   ElevatedButton.icon(
-                    onPressed: (_supplierId != null &&
-                            _items.isNotEmpty &&
-                            !_saving)
+                    onPressed:
+                        (_supplierId != null && _items.isNotEmpty && !_saving)
                         ? _save
                         : null,
                     icon: const Icon(Icons.check_rounded, size: 18),
@@ -167,20 +183,20 @@ class _State extends ConsumerState<_CreatePoDialog> {
   }
 
   Widget _header(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          children: [
-            const Icon(Icons.receipt_long_rounded, color: AppColors.primary),
-            const SizedBox(width: 10),
-            Text('طلبية شراء جديدة',
-                style: Theme.of(context).textTheme.titleLarge),
-            const Spacer(),
-            IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded)),
-          ],
+    padding: const EdgeInsets.all(20),
+    child: Row(
+      children: [
+        const Icon(Icons.receipt_long_rounded, color: AppColors.primary),
+        const SizedBox(width: 10),
+        Text('طلبية شراء جديدة', style: Theme.of(context).textTheme.titleLarge),
+        const Spacer(),
+        IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.close_rounded),
         ),
-      );
+      ],
+    ),
+  );
 
   Widget _itemRow(_DraftItem item) {
     return Padding(
@@ -188,16 +204,21 @@ class _State extends ConsumerState<_CreatePoDialog> {
       child: Row(
         children: [
           Expanded(
-              flex: 3,
-              child: Text(item.name,
-                  style: const TextStyle(fontWeight: FontWeight.w500))),
+            flex: 3,
+            child: Text(
+              item.name,
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
+          ),
           SizedBox(
             width: 90,
             child: TextFormField(
               initialValue: item.quantity.toString(),
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                  isDense: true, labelText: 'كمية'),
+                isDense: true,
+                labelText: 'كمية',
+              ),
               onChanged: (v) => item.quantity = int.tryParse(v) ?? 1,
             ),
           ),
@@ -207,15 +228,19 @@ class _State extends ConsumerState<_CreatePoDialog> {
             child: TextFormField(
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                  isDense: true, labelText: 'تكلفة متوقعة'),
-              onChanged: (v) => item.expectedCostP =
-                  v.trim().isEmpty ? null : Money.parseToPiasters(v),
+                isDense: true,
+                labelText: 'تكلفة متوقعة',
+              ),
+              onChanged: (v) => item.expectedCostP = v.trim().isEmpty
+                  ? null
+                  : Money.parseToPiasters(v),
             ),
           ),
           IconButton(
             icon: const Icon(Icons.close_rounded, size: 18),
-            onPressed: () =>
-                setState(() => _items.removeWhere((x) => x.productId == item.productId)),
+            onPressed: () => setState(
+              () => _items.removeWhere((x) => x.productId == item.productId),
+            ),
           ),
         ],
       ),

@@ -38,19 +38,25 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-Widget _cardShell(BuildContext context, String title, IconData icon,
-    List<Widget> children) {
+Widget _cardShell(
+  BuildContext context,
+  String title,
+  IconData icon,
+  List<Widget> children,
+) {
   return Card(
     child: Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Icon(icon, color: AppColors.primary),
-            const SizedBox(width: 10),
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-          ]),
+          Row(
+            children: [
+              Icon(icon, color: AppColors.primary),
+              const SizedBox(width: 10),
+              Text(title, style: Theme.of(context).textTheme.titleMedium),
+            ],
+          ),
           const SizedBox(height: 16),
           ...children,
         ],
@@ -101,33 +107,40 @@ class _PharmacyCardState extends ConsumerState<_PharmacyCard> {
     await db.setSetting(SettingKeys.commercialRegister, _cr.text.trim());
     await db.setSetting(SettingKeys.logoPath, _logo.text.trim());
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('تم حفظ بيانات الصيدلية'),
-        backgroundColor: AppColors.primaryFill,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تم حفظ بيانات الصيدلية'),
+          backgroundColor: AppColors.primaryFill,
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     if (!_loaded) {
-      return _cardShell(context, 'بيانات الصيدلية', Icons.storefront_rounded,
-          [const Center(child: CircularProgressIndicator())]);
+      return _cardShell(context, 'بيانات الصيدلية', Icons.storefront_rounded, [
+        const Center(child: CircularProgressIndicator()),
+      ]);
     }
     return _cardShell(context, 'بيانات الصيدلية', Icons.storefront_rounded, [
-      Row(children: [
-        Expanded(child: _f(_name, 'اسم الصيدلية')),
-        const SizedBox(width: 12),
-        Expanded(child: _f(_phone, 'الهاتف')),
-      ]),
+      Row(
+        children: [
+          Expanded(child: _f(_name, 'اسم الصيدلية')),
+          const SizedBox(width: 12),
+          Expanded(child: _f(_phone, 'الهاتف')),
+        ],
+      ),
       const SizedBox(height: 12),
       _f(_address, 'العنوان'),
       const SizedBox(height: 12),
-      Row(children: [
-        Expanded(child: _f(_cr, 'السجل التجاري')),
-        const SizedBox(width: 12),
-        Expanded(child: _f(_logo, 'مسار الشعار (صورة)')),
-      ]),
+      Row(
+        children: [
+          Expanded(child: _f(_cr, 'السجل التجاري')),
+          const SizedBox(width: 12),
+          Expanded(child: _f(_logo, 'مسار الشعار (صورة)')),
+        ],
+      ),
       const SizedBox(height: 16),
       Align(
         alignment: AlignmentDirectional.centerStart,
@@ -141,9 +154,9 @@ class _PharmacyCardState extends ConsumerState<_PharmacyCard> {
   }
 
   Widget _f(TextEditingController c, String label) => TextField(
-        controller: c,
-        decoration: InputDecoration(labelText: label, isDense: true),
-      );
+    controller: c,
+    decoration: InputDecoration(labelText: label, isDense: true),
+  );
 
   @override
   void dispose() {
@@ -173,11 +186,12 @@ class _GeneralCard extends ConsumerWidget {
             contentPadding: EdgeInsets.zero,
             title: const Text('تحذيرات نقص الكمية عند البيع'),
             subtitle: const Text(
-                'عند الإيقاف يُخصم العجز تلقائيًا دون أي تحذير',
-                style: TextStyle(fontSize: 12)),
+              'عند الإيقاف يُخصم العجز تلقائيًا دون أي تحذير',
+              style: TextStyle(fontSize: 12),
+            ),
             value: on,
-            onChanged: (v) => db.setSetting(
-                SettingKeys.lowStockWarnings, v ? '1' : '0'),
+            onChanged: (v) =>
+                db.setSetting(SettingKeys.lowStockWarnings, v ? '1' : '0'),
           );
         },
       ),
@@ -206,21 +220,23 @@ class _DateTimeCardState extends ConsumerState<_DateTimeCard> {
         style: const TextStyle(color: AppColors.textSecondary),
       ),
       const SizedBox(height: 12),
-      Row(children: [
-        OutlinedButton.icon(
-          onPressed: _pick,
-          icon: const Icon(Icons.edit_calendar_rounded, size: 18),
-          label: const Text('ضبط يدوي'),
-        ),
-        const SizedBox(width: 12),
-        TextButton(
-          onPressed: () async {
-            await ref.read(appClockProvider).resetToDeviceTime();
-            if (mounted) setState(() {});
-          },
-          child: const Text('إعادة لساعة الجهاز'),
-        ),
-      ]),
+      Row(
+        children: [
+          OutlinedButton.icon(
+            onPressed: _pick,
+            icon: const Icon(Icons.edit_calendar_rounded, size: 18),
+            label: const Text('ضبط يدوي'),
+          ),
+          const SizedBox(width: 12),
+          TextButton(
+            onPressed: () async {
+              await ref.read(appClockProvider).resetToDeviceTime();
+              if (mounted) setState(() {});
+            },
+            child: const Text('إعادة لساعة الجهاز'),
+          ),
+        ],
+      ),
     ]);
   }
 
@@ -239,8 +255,9 @@ class _DateTimeCardState extends ConsumerState<_DateTimeCard> {
       initialTime: TimeOfDay.fromDateTime(current),
     );
     if (time == null) return;
-    await clock.setManualDateTime(DateTime(
-        date.year, date.month, date.day, time.hour, time.minute));
+    await clock.setManualDateTime(
+      DateTime(date.year, date.month, date.day, time.hour, time.minute),
+    );
     if (mounted) setState(() {});
   }
 }
@@ -276,32 +293,36 @@ class _SecurityCardState extends ConsumerState<_SecurityCard> {
   }
 
   void _toast(String m, {bool error = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(m),
-      backgroundColor: error ? AppColors.dangerFill : AppColors.primaryFill,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(m),
+        backgroundColor: error ? AppColors.dangerFill : AppColors.primaryFill,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return _cardShell(context, 'الأمان', Icons.lock_rounded, [
-      Row(children: [
-        Expanded(child: _pin(_current, 'الرقم الحالي')),
-        const SizedBox(width: 12),
-        Expanded(child: _pin(_new, 'الرقم الجديد')),
-        const SizedBox(width: 12),
-        ElevatedButton(onPressed: _change, child: const Text('تغيير')),
-      ]),
+      Row(
+        children: [
+          Expanded(child: _pin(_current, 'الرقم الحالي')),
+          const SizedBox(width: 12),
+          Expanded(child: _pin(_new, 'الرقم الجديد')),
+          const SizedBox(width: 12),
+          ElevatedButton(onPressed: _change, child: const Text('تغيير')),
+        ],
+      ),
     ]);
   }
 
   Widget _pin(TextEditingController c, String label) => TextField(
-        controller: c,
-        obscureText: true,
-        keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: InputDecoration(labelText: label, isDense: true),
-      );
+    controller: c,
+    obscureText: true,
+    keyboardType: TextInputType.number,
+    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+    decoration: InputDecoration(labelText: label, isDense: true),
+  );
 
   @override
   void dispose() {
@@ -343,10 +364,12 @@ class _BackupCardState extends ConsumerState<_BackupCard> {
     await _refresh();
     if (mounted) {
       setState(() => _busy = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('تم إنشاء نسخة احتياطية'),
-        backgroundColor: AppColors.primaryFill,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تم إنشاء نسخة احتياطية'),
+          backgroundColor: AppColors.primaryFill,
+        ),
+      );
     }
   }
 
@@ -362,44 +385,58 @@ class _BackupCardState extends ConsumerState<_BackupCard> {
     if (!ok) return;
     final done = await ref.read(backupServiceProvider).restore(info.file);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(done
-            ? 'تمت الاستعادة — أعد تشغيل البرنامج الآن'
-            : 'تعذّرت الاستعادة'),
-        backgroundColor: done ? AppColors.warningFill : AppColors.dangerFill,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            done
+                ? 'تمت الاستعادة — أعد تشغيل البرنامج الآن'
+                : 'تعذّرت الاستعادة',
+          ),
+          backgroundColor: done ? AppColors.warningFill : AppColors.dangerFill,
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return _cardShell(context, 'النسخ الاحتياطي', Icons.backup_rounded, [
-      Row(children: [
-        ElevatedButton.icon(
-          onPressed: _busy ? null : _backupNow,
-          icon: const Icon(Icons.save_rounded, size: 18),
-          label: const Text('نسخة احتياطية الآن'),
-        ),
-        const SizedBox(width: 12),
-        Text('آخر 7 نسخ محفوظة تلقائيًا',
-            style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-      ]),
+      Row(
+        children: [
+          ElevatedButton.icon(
+            onPressed: _busy ? null : _backupNow,
+            icon: const Icon(Icons.save_rounded, size: 18),
+            label: const Text('نسخة احتياطية الآن'),
+          ),
+          const SizedBox(width: 12),
+          const Text(
+            'آخر 7 نسخ محفوظة تلقائيًا',
+            style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+          ),
+        ],
+      ),
       const SizedBox(height: 12),
       if (_backups.isEmpty)
-        Text('لا توجد نسخ بعد',
-            style: TextStyle(color: AppColors.textMuted))
+        const Text(
+          'لا توجد نسخ بعد',
+          style: TextStyle(color: AppColors.textMuted),
+        )
       else
-        ..._backups.map((b) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              leading: const Icon(Icons.archive_rounded, size: 20),
-              title: Text(b.name),
-              subtitle: Text('${(b.sizeBytes / 1024).toStringAsFixed(0)} كيلوبايت'),
-              trailing: TextButton(
-                onPressed: () => _restore(b),
-                child: const Text('استعادة'),
-              ),
-            )),
+        ..._backups.map(
+          (b) => ListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            leading: const Icon(Icons.archive_rounded, size: 20),
+            title: Text(b.name),
+            subtitle: Text(
+              '${(b.sizeBytes / 1024).toStringAsFixed(0)} كيلوبايت',
+            ),
+            trailing: TextButton(
+              onPressed: () => _restore(b),
+              child: const Text('استعادة'),
+            ),
+          ),
+        ),
     ]);
   }
 }
@@ -420,22 +457,31 @@ class _DangerCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: const [
-              Icon(Icons.warning_rounded, color: AppColors.danger),
-              SizedBox(width: 10),
-              Text('إعادة ضبط النظام',
+            const Row(
+              children: [
+                Icon(Icons.warning_rounded, color: AppColors.danger),
+                SizedBox(width: 10),
+                Text(
+                  'إعادة ضبط النظام',
                   style: TextStyle(
-                      fontWeight: FontWeight.w700, color: AppColors.dangerText)),
-            ]),
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.dangerText,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
-            const Text('حذف كل البيانات نهائيًا (منتجات، فواتير، موردون...).',
-                style: TextStyle(color: AppColors.textSecondary)),
+            const Text(
+              'حذف كل البيانات نهائيًا (منتجات، فواتير، موردون...).',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
             const SizedBox(height: 14),
             OutlinedButton.icon(
               onPressed: () => _reset(context, ref),
               style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.dangerText,
-                  side: const BorderSide(color: AppColors.danger)),
+                foregroundColor: AppColors.dangerText,
+                side: const BorderSide(color: AppColors.danger),
+              ),
               icon: const Icon(Icons.delete_forever_rounded, size: 18),
               label: const Text('إعادة ضبط شاملة'),
             ),
@@ -455,10 +501,12 @@ class _DangerCard extends ConsumerWidget {
     final db = ref.read(databaseProvider);
     if (await db.shiftsDao.currentOpenShift() != null) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('أغلق الوردية المفتوحة أولًا'),
-          backgroundColor: AppColors.warningFill,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('أغلق الوردية المفتوحة أولًا'),
+            backgroundColor: AppColors.warningFill,
+          ),
+        );
       }
       return;
     }
@@ -466,17 +514,20 @@ class _DangerCard extends ConsumerWidget {
     final ok = await showConfirmDialog(
       context,
       title: 'بيانات تجريبية',
-      message: 'سيتم إضافة موردين ومنتجات وطلبيات وورديات ومبيعات وهمية '
+      message:
+          'سيتم إضافة موردين ومنتجات وطلبيات وورديات ومبيعات وهمية '
           'لآخر أسبوعين. يُفضَّل استخدامها على نظام فارغ.',
       confirmLabel: 'تحميل',
     );
     if (!ok) return;
     await DemoDataSeeder.seed(db, nowUtc: ref.read(appClockProvider).nowUtc());
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('تم تحميل البيانات التجريبية'),
-        backgroundColor: AppColors.primaryFill,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تم تحميل البيانات التجريبية'),
+          backgroundColor: AppColors.primaryFill,
+        ),
+      );
     }
   }
 
@@ -502,10 +553,12 @@ class _DangerCard extends ConsumerWidget {
     await ref.read(backupServiceProvider).backupNow(egyptNow: egyptNow);
     await ref.read(databaseProvider).resetAllData();
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('تم مسح البيانات (مع نسخة احتياطية وقائية)'),
-        backgroundColor: AppColors.warningFill,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تم مسح البيانات (مع نسخة احتياطية وقائية)'),
+          backgroundColor: AppColors.warningFill,
+        ),
+      );
     }
   }
 }

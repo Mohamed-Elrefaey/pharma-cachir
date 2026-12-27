@@ -31,11 +31,15 @@ class _HeldOrdersDialog extends ConsumerWidget {
               padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
-                  const Icon(Icons.pause_circle_filled_rounded,
-                      color: AppColors.primary),
+                  const Icon(
+                    Icons.pause_circle_filled_rounded,
+                    color: AppColors.primary,
+                  ),
                   const SizedBox(width: 10),
-                  Text('الطلبات المعلّقة',
-                      style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    'الطلبات المعلّقة',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                   const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
@@ -48,16 +52,21 @@ class _HeldOrdersDialog extends ConsumerWidget {
             Flexible(
               child: async.when(
                 loading: () => const Padding(
-                    padding: EdgeInsets.all(40),
-                    child: CircularProgressIndicator()),
+                  padding: EdgeInsets.all(40),
+                  child: CircularProgressIndicator(),
+                ),
                 error: (e, _) => Padding(
-                    padding: const EdgeInsets.all(40), child: Text('خطأ: $e')),
+                  padding: const EdgeInsets.all(40),
+                  child: Text('خطأ: $e'),
+                ),
                 data: (held) {
                   if (held.isEmpty) {
                     return const Padding(
                       padding: EdgeInsets.all(40),
-                      child: Text('لا توجد فواتير معلّقة',
-                          style: TextStyle(color: AppColors.textMuted)),
+                      child: Text(
+                        'لا توجد فواتير معلّقة',
+                        style: TextStyle(color: AppColors.textMuted),
+                      ),
                     );
                   }
                   return ListView.separated(
@@ -68,12 +77,15 @@ class _HeldOrdersDialog extends ConsumerWidget {
                       final inv = held[i];
                       return ListTile(
                         leading: const Icon(Icons.receipt_rounded),
-                        title: Text(Money.format(inv.totalP),
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text(inv.prescriptionNumber != null
-                            ? 'روشتة: ${inv.prescriptionNumber}'
-                            : 'بدون روشتة'),
+                        title: Text(
+                          Money.format(inv.totalP),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(
+                          inv.prescriptionNumber != null
+                              ? 'روشتة: ${inv.prescriptionNumber}'
+                              : 'بدون روشتة',
+                        ),
                         trailing: FilledButton.tonal(
                           onPressed: () async {
                             final lines = await ref

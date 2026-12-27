@@ -26,80 +26,91 @@ void main() {
   }
 
   Future<int> supplier(String name) {
-    return db.suppliersDao
-        .addSupplier(SuppliersCompanion.insert(name: name, createdAt: now));
+    return db.suppliersDao.addSupplier(
+      SuppliersCompanion.insert(name: name, createdAt: now),
+    );
   }
 
   Future<int> creditOf(int id) async {
-    final s = await (db.select(db.suppliers)..where((x) => x.id.equals(id)))
-        .getSingle();
+    final s = await (db.select(
+      db.suppliers,
+    )..where((x) => x.id.equals(id))).getSingle();
     return s.creditBalanceP;
   }
 
   Future<int> stockOf(int id) async {
-    final b = await (db.select(db.stockBalances)
-          ..where((s) => s.productId.equals(id)))
-        .getSingle();
+    final b = await (db.select(
+      db.stockBalances,
+    )..where((s) => s.productId.equals(id))).getSingle();
     return b.quantity;
   }
 
-  test('استلام طلبية جزئيًا يغيّر الحالة إلى «مستلمة جزئيًا» ويحدّث المخزون بالمستلم فقط',
-      () async {
-    final sup = await supplier('مورد أ');
-    final p1 = await product('دواء1');
-    final p2 = await product('دواء2');
+  test(
+    'استلام طلبية جزئيًا يغيّر الحالة إلى «مستلمة جزئيًا» ويحدّث المخزون بالمستلم فقط',
+    () async {
+      final sup = await supplier('مورد أ');
+      final p1 = await product('دواء1');
+      final p2 = await product('دواء2');
 
-    final poId = await db.suppliersDao.createPurchaseOrder(
-      supplierId: sup,
-      items: [
-        PoItemInput(productId: p1, quantityOrdered: 10),
-        PoItemInput(productId: p2, quantityOrdered: 5),
-      ],
-      nowUtc: now,
-    );
+      final poId = await db.suppliersDao.createPurchaseOrder(
+        supplierId: sup,
+        items: [
+          PoItemInput(productId: p1, quantityOrdered: 10),
+          PoItemInput(productId: p2, quantityOrdered: 5),
+        ],
+        nowUtc: now,
+      );
 
-    final poItemViews = await db.suppliersDao.poItemsOf(poId);
-    final item1 = poItemViews.firstWhere((v) => v.item.productId == p1);
+      final poItemViews = await db.suppliersDao.poItemsOf(poId);
+      final item1 = poItemViews.firstWhere((v) => v.item.productId == p1);
 
-    // استلام 4 من أصل 10 للصنف الأول فقط
-    await db.suppliersDao.receiveGoods(
-      purchaseOrderId: poId,
-      items: [
-        ReceiveItemInput(
-            poItemId: item1.item.id, productId: p1, quantity: 4),
-      ],
-      nowUtc: now,
-    );
+      // استلام 4 من أصل 10 للصنف الأول فقط
+      await db.suppliersDao.receiveGoods(
+        purchaseOrderId: poId,
+        items: [
+          ReceiveItemInput(poItemId: item1.item.id, productId: p1, quantity: 4),
+        ],
+        nowUtc: now,
+      );
 
-    final po = await (db.select(db.purchaseOrders)
-          ..where((p) => p.id.equals(poId)))
-        .getSingle();
-    expect(po.status, PurchaseOrderStatus.partiallyReceived);
-    expect(await stockOf(p1), 4);
-    expect(await stockOf(p2), 0);
+      final po = await (db.select(
+        db.purchaseOrders,
+      )..where((p) => p.id.equals(poId))).getSingle();
+      expect(po.status, PurchaseOrderStatus.partiallyReceived);
+      expect(await stockOf(p1), 4);
+      expect(await stockOf(p2), 0);
 
-    // إكمال الاستلام → مستلمة بالكامل
-    final refreshed = await db.suppliersDao.poItemsOf(poId);
-    await db.suppliersDao.receiveGoods(
-      purchaseOrderId: poId,
-      items: [
-        ReceiveItemInput(
-            poItemId: refreshed.firstWhere((v) => v.item.productId == p1).item.id,
+      // إكمال الاستلام → مستلمة بالكامل
+      final refreshed = await db.suppliersDao.poItemsOf(poId);
+      await db.suppliersDao.receiveGoods(
+        purchaseOrderId: poId,
+        items: [
+          ReceiveItemInput(
+            poItemId: refreshed
+                .firstWhere((v) => v.item.productId == p1)
+                .item
+                .id,
             productId: p1,
-            quantity: 6),
-        ReceiveItemInput(
-            poItemId: refreshed.firstWhere((v) => v.item.productId == p2).item.id,
+            quantity: 6,
+          ),
+          ReceiveItemInput(
+            poItemId: refreshed
+                .firstWhere((v) => v.item.productId == p2)
+                .item
+                .id,
             productId: p2,
-            quantity: 5),
-      ],
-      nowUtc: now,
-    );
-    final po2 = await (db.select(db.purchaseOrders)
-          ..where((p) => p.id.equals(poId)))
-        .getSingle();
-    expect(po2.status, PurchaseOrderStatus.received);
-    expect(await stockOf(p1), 10);
-  });
+            quantity: 5,
+          ),
+        ],
+        nowUtc: now,
+      );
+      final po2 = await (db.select(
+        db.purchaseOrders,
+      )..where((p) => p.id.equals(poId))).getSingle();
+      expect(po2.status, PurchaseOrderStatus.received);
+      expect(await stockOf(p1), 10);
+    },
+  );
 
   test('استلام بتكلفة 500 يضيف 500 لرصيد الآجل للمورد (معيار #4)', () async {
     final sup = await supplier('مورد ب');
@@ -125,7 +136,10 @@ void main() {
     expect(await creditOf(sup), 50000);
 
     await db.suppliersDao.recordPayment(
-        supplierId: sup, amountP: 20000, nowUtc: now); // 200 ج.م
+      supplierId: sup,
+      amountP: 20000,
+      nowUtc: now,
+    ); // 200 ج.م
     expect(await creditOf(sup), 30000);
 
     final payments = await db.suppliersDao.watchPayments(sup).first;
@@ -140,16 +154,17 @@ void main() {
       supplierId: sup,
       items: [
         ReceiveItemInput(
-            productId: p,
-            quantity: 8,
-            unitCostP: 1000,
-            expiryDate: DateTime.utc(2027, 1, 1)),
+          productId: p,
+          quantity: 8,
+          unitCostP: 1000,
+          expiryDate: DateTime.utc(2027, 1, 1),
+        ),
       ],
       nowUtc: now,
     );
-    final batches =
-        await (db.select(db.productBatches)..where((b) => b.productId.equals(p)))
-            .get();
+    final batches = await (db.select(
+      db.productBatches,
+    )..where((b) => b.productId.equals(p))).get();
     expect(batches.length, 1);
     expect(batches.first.quantity, 8);
   });

@@ -16,8 +16,7 @@ class ImportResult {
   int skipped;
 
   @override
-  String toString() =>
-      'أُضيف: $added — حُدّث: $updated — تخطّي: $skipped';
+  String toString() => 'أُضيف: $added — حُدّث: $updated — تخطّي: $skipped';
 }
 
 /// تصدير/استيراد المنتجات إلى/من إكسل بشيتين (XLS-01..04)
@@ -56,17 +55,26 @@ class ExcelService {
 
     final supplierNames = await _supplierNamesById();
 
-    await _fillSheet(excel[_sheetBarcode], ProductType.withBarcode,
-        supplierNames);
-    await _fillSheet(excel[_sheetNoBarcode], ProductType.withoutBarcode,
-        supplierNames);
+    await _fillSheet(
+      excel[_sheetBarcode],
+      ProductType.withBarcode,
+      supplierNames,
+    );
+    await _fillSheet(
+      excel[_sheetNoBarcode],
+      ProductType.withoutBarcode,
+      supplierNames,
+    );
 
     final bytes = excel.save();
     return Uint8List.fromList(bytes ?? []);
   }
 
   Future<void> _fillSheet(
-      Sheet sheet, ProductType type, Map<int, String> supplierNames) async {
+    Sheet sheet,
+    ProductType type,
+    Map<int, String> supplierNames,
+  ) async {
     sheet.appendRow(_headers.map((h) => TextCellValue(h)).toList());
 
     final rows = await db.productsDao.allByType(type);
@@ -79,9 +87,11 @@ class ExcelService {
         TextCellValue(p.barcode),
         TextCellValue(p.category ?? ''),
         TextCellValue(p.manufacturer ?? ''),
-        TextCellValue(p.defaultSupplierId != null
-            ? (supplierNames[p.defaultSupplierId] ?? '')
-            : ''),
+        TextCellValue(
+          p.defaultSupplierId != null
+              ? (supplierNames[p.defaultSupplierId] ?? '')
+              : '',
+        ),
         TextCellValue(Money.formatBare(p.costPriceP)),
         TextCellValue(Money.formatBare(p.salePriceP)),
         IntCellValue(row.stock),
@@ -98,8 +108,10 @@ class ExcelService {
   // الاستيراد
   // -------------------------------------------------------------------------
 
-  Future<ImportResult> import(Uint8List bytes,
-      {required DateTime nowUtc}) async {
+  Future<ImportResult> import(
+    Uint8List bytes, {
+    required DateTime nowUtc,
+  }) async {
     final excel = Excel.decodeBytes(bytes);
     final result = ImportResult();
     final supplierIds = await _supplierIdsByName();
@@ -159,8 +171,7 @@ class ExcelService {
       code = await InternalCodeGenerator.next(db);
     }
 
-    final supplierId =
-        supplierName.isEmpty ? null : supplierIds[supplierName];
+    final supplierId = supplierName.isEmpty ? null : supplierIds[supplierName];
 
     final existing = await db.productsDao.findByBarcode(code);
 
@@ -190,18 +201,21 @@ class ExcelService {
     } else {
       // موجود — تحديث الحقول فقط؛ لا نضيف دفعات لتفادي التكرار عند إعادة الاستيراد
       await db.productsDao.updateSalePrice(existing.id, saleP, now: nowUtc);
-      await (db.update(db.products)..where((p) => p.id.equals(existing.id)))
-          .write(ProductsCompanion(
-        nameAr: Value(nameAr),
-        nameEn: Value(nameEn.isEmpty ? null : nameEn),
-        costPriceP: Value(costP),
-        category: Value(category.isEmpty ? null : category),
-        manufacturer: Value(manufacturer.isEmpty ? null : manufacturer),
-        defaultSupplierId: Value(supplierId),
-        lowStockThreshold: Value(lowThreshold),
-        piecesPerCarton: Value(pieces),
-        updatedAt: Value(nowUtc),
-      ));
+      await (db.update(
+        db.products,
+      )..where((p) => p.id.equals(existing.id))).write(
+        ProductsCompanion(
+          nameAr: Value(nameAr),
+          nameEn: Value(nameEn.isEmpty ? null : nameEn),
+          costPriceP: Value(costP),
+          category: Value(category.isEmpty ? null : category),
+          manufacturer: Value(manufacturer.isEmpty ? null : manufacturer),
+          defaultSupplierId: Value(supplierId),
+          lowStockThreshold: Value(lowThreshold),
+          piecesPerCarton: Value(pieces),
+          updatedAt: Value(nowUtc),
+        ),
+      );
       // ضبط الرصيد إلى القيمة الواردة (idempotent — لا حركة إن تطابق)
       await db.inventoryDao.adjustToQuantity(
         productId: existing.id,

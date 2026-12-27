@@ -34,15 +34,16 @@ DayBounds _bounds(AppClock clock) {
 final todaySalesProvider = StreamProvider.autoDispose<SalesSummary>((ref) {
   final clock = ref.watch(appClockProvider);
   final b = _bounds(clock);
-  return ref.watch(reportsDaoProvider).watchSalesSummary(b.todayStartUtc, b.nowUtc);
+  return ref
+      .watch(reportsDaoProvider)
+      .watchSalesSummary(b.todayStartUtc, b.nowUtc);
 });
 
 final supplierDebtProvider = StreamProvider.autoDispose<int>((ref) {
   return ref.watch(reportsDaoProvider).watchSupplierDebtTotal();
 });
 
-final recentInvoicesProvider =
-    StreamProvider.autoDispose<List<Invoice>>((ref) {
+final recentInvoicesProvider = StreamProvider.autoDispose<List<Invoice>>((ref) {
   return ref.watch(reportsDaoProvider).watchRecentInvoices();
 });
 
@@ -72,7 +73,14 @@ final reportRangeProvider = StateProvider<ReportRange>((ref) {
 final periodReportProvider = FutureProvider.autoDispose<PeriodReport>((ref) {
   final range = ref.watch(reportRangeProvider);
   // نطاق شامل ليوم النهاية
-  final toEnd = DateTime(range.to.year, range.to.month, range.to.day, 23, 59, 59);
+  final toEnd = DateTime(
+    range.to.year,
+    range.to.month,
+    range.to.day,
+    23,
+    59,
+    59,
+  );
   return ref
       .watch(reportsDaoProvider)
       .periodReport(range.from.toUtc(), toEnd.toUtc());
@@ -80,22 +88,30 @@ final periodReportProvider = FutureProvider.autoDispose<PeriodReport>((ref) {
 
 final prescriptionSearchTermProvider = StateProvider<String>((ref) => '');
 
-final prescriptionResultsProvider =
-    FutureProvider.autoDispose<List<Invoice>>((ref) {
+final prescriptionResultsProvider = FutureProvider.autoDispose<List<Invoice>>((
+  ref,
+) {
   final term = ref.watch(prescriptionSearchTermProvider);
   if (term.trim().isEmpty) return Future.value(const []);
   return ref.watch(reportsDaoProvider).searchByPrescription(term.trim());
 });
 
 /// سلسلة مبيعات آخر 7 أيام (تُجمّع في Dart)
-final weeklySalesProvider =
-    StreamProvider.autoDispose<List<SalesPoint>>((ref) {
+final weeklySalesProvider = StreamProvider.autoDispose<List<SalesPoint>>((ref) {
   final clock = ref.watch(appClockProvider);
   final b = _bounds(clock);
   final stream = ref
       .watch(reportsDaoProvider)
       .watchInvoicesInRange(b.weekStartUtc, b.nowUtc);
-  const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const dayNames = [
+    'الأحد',
+    'الاثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+  ];
   return stream.map((invoices) {
     final buckets = List.filled(7, 0);
     for (final inv in invoices) {

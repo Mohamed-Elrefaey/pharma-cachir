@@ -3,11 +3,10 @@ import 'dart:typed_data';
 /// صورة أحادية اللون (أبيض/أسود) — تمثيل وسيط بين رسم الإيصال وترميز ESC/POS.
 /// كل بكسل بايت واحد: 1 = أسود (يُطبع)، 0 = أبيض.
 class MonoBitmap {
-  MonoBitmap(this.width, this.height)
-      : pixels = Uint8List(width * height);
+  MonoBitmap(this.width, this.height) : pixels = Uint8List(width * height);
 
   MonoBitmap.fromPixels(this.width, this.height, this.pixels)
-      : assert(pixels.length == width * height);
+    : assert(pixels.length == width * height);
 
   final int width;
   final int height;

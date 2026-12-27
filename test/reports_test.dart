@@ -13,25 +13,24 @@ void main() {
   tearDown(() => db.close());
 
   Future<int> product(String n) => db.productsDao.createProduct(
-        ProductsCompanion.insert(
-          nameAr: n,
-          barcode: 'B$n',
-          productType: ProductType.withBarcode,
-          salePriceP: 1000,
-          createdAt: now,
-          updatedAt: now,
-        ),
-        initialQty: 100,
-        now: now,
-      );
+    ProductsCompanion.insert(
+      nameAr: n,
+      barcode: 'B$n',
+      productType: ProductType.withBarcode,
+      salePriceP: 1000,
+      createdAt: now,
+      updatedAt: now,
+    ),
+    initialQty: 100,
+    now: now,
+  );
 
   Future<int> shift() async => (await db.shiftsDao.openShift(
-        cashierName: 'ك',
-        openingCashP: 0,
-        nowUtc: now,
-        egyptNow: DateTime(2026, 7, 15, 13),
-      ))
-          .id;
+    cashierName: 'ك',
+    openingCashP: 0,
+    nowUtc: now,
+    egyptNow: DateTime(2026, 7, 15, 13),
+  )).id;
 
   test('ملخص المبيعات والبحث برقم الروشتة', () async {
     final sh = await shift();
@@ -41,7 +40,11 @@ void main() {
       cashierName: 'ك',
       lines: [
         SaleLineInput(
-            productId: p, productName: 'دواء', unitPriceP: 1000, quantity: 3),
+          productId: p,
+          productName: 'دواء',
+          unitPriceP: 1000,
+          quantity: 3,
+        ),
       ],
       discountP: 200,
       prescriptionNumber: 'RX-77',
@@ -50,7 +53,9 @@ void main() {
 
     final summary = await db.reportsDao
         .watchSalesSummary(
-            now.subtract(const Duration(hours: 1)), now.add(const Duration(hours: 1)))
+          now.subtract(const Duration(hours: 1)),
+          now.add(const Duration(hours: 1)),
+        )
         .first;
     expect(summary.count, 1);
     expect(summary.totalP, 2800); // 3000 - 200
@@ -69,7 +74,11 @@ void main() {
       cashierName: 'ك',
       lines: [
         SaleLineInput(
-            productId: p, productName: 'دواء', unitPriceP: 1000, quantity: 10),
+          productId: p,
+          productName: 'دواء',
+          unitPriceP: 1000,
+          quantity: 10,
+        ),
       ],
       nowUtc: now,
     );
@@ -80,11 +89,12 @@ void main() {
       cashierName: 'ك',
       items: [
         ReturnLineInput(
-            invoiceLineId: lines.first.id,
-            productId: p,
-            productName: 'دواء',
-            unitPriceP: 1000,
-            quantity: 2),
+          invoiceLineId: lines.first.id,
+          productId: p,
+          productName: 'دواء',
+          unitPriceP: 1000,
+          quantity: 2,
+        ),
       ],
       nowUtc: now,
     );
@@ -106,10 +116,12 @@ void main() {
   });
 
   test('إجمالي ديون الموردين', () async {
-    final s1 = await db.suppliersDao
-        .addSupplier(SuppliersCompanion.insert(name: 'أ', createdAt: now));
-    final s2 = await db.suppliersDao
-        .addSupplier(SuppliersCompanion.insert(name: 'ب', createdAt: now));
+    final s1 = await db.suppliersDao.addSupplier(
+      SuppliersCompanion.insert(name: 'أ', createdAt: now),
+    );
+    final s2 = await db.suppliersDao.addSupplier(
+      SuppliersCompanion.insert(name: 'ب', createdAt: now),
+    );
     final p = await product('دواء');
     await db.suppliersDao.receiveGoods(
       supplierId: s1,

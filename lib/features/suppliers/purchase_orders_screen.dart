@@ -20,13 +20,18 @@ class PurchaseOrdersScreen extends ConsumerWidget {
     PurchaseOrderStatus.canceled: 'ملغاة',
   };
 
-  static (Color, IconData) _statusStyle(PurchaseOrderStatus s) =>
-      switch (s) {
-        PurchaseOrderStatus.pending => (AppColors.warning, Icons.schedule_rounded),
-        PurchaseOrderStatus.partiallyReceived => (AppColors.secondary, Icons.incomplete_circle_rounded),
-        PurchaseOrderStatus.received => (AppColors.primary, Icons.check_circle_rounded),
-        PurchaseOrderStatus.canceled => (AppColors.textMuted, Icons.cancel_rounded),
-      };
+  static (Color, IconData) _statusStyle(PurchaseOrderStatus s) => switch (s) {
+    PurchaseOrderStatus.pending => (AppColors.warning, Icons.schedule_rounded),
+    PurchaseOrderStatus.partiallyReceived => (
+      AppColors.secondary,
+      Icons.incomplete_circle_rounded,
+    ),
+    PurchaseOrderStatus.received => (
+      AppColors.primary,
+      Icons.check_circle_rounded,
+    ),
+    PurchaseOrderStatus.canceled => (AppColors.textMuted, Icons.cancel_rounded),
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,8 +46,10 @@ class PurchaseOrdersScreen extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Text('طلبيات الشراء',
-                  style: Theme.of(context).textTheme.headlineMedium),
+              Text(
+                'طلبيات الشراء',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
               const Spacer(),
               ElevatedButton.icon(
                 onPressed: () => showCreatePoDialog(context),
@@ -61,21 +68,21 @@ class PurchaseOrdersScreen extends ConsumerWidget {
                 onSelected: (_) => ref.read(poFilterProvider.notifier).state =
                     filter.copyWith(status: null),
               ),
-              ..._statusLabels.entries.map((e) => ChoiceChip(
-                    label: Text(e.value),
-                    selected: filter.status == e.key,
-                    onSelected: (_) => ref
-                        .read(poFilterProvider.notifier)
-                        .state = filter.copyWith(status: e.key),
-                  )),
+              ..._statusLabels.entries.map(
+                (e) => ChoiceChip(
+                  label: Text(e.value),
+                  selected: filter.status == e.key,
+                  onSelected: (_) => ref.read(poFilterProvider.notifier).state =
+                      filter.copyWith(status: e.key),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 16),
           Expanded(
             child: Card(
               child: async.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => Center(child: Text('خطأ: $e')),
                 data: (orders) => orders.isEmpty
                     ? _empty(context)
@@ -94,22 +101,29 @@ class PurchaseOrdersScreen extends ConsumerWidget {
   }
 
   Widget _empty(BuildContext context) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.receipt_long_outlined,
-                size: 56, color: AppColors.textMuted),
-            const SizedBox(height: 12),
-            Text('لا توجد طلبيات',
-                style: Theme.of(context).textTheme.titleMedium),
-          ],
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(
+          Icons.receipt_long_outlined,
+          size: 56,
+          color: AppColors.textMuted,
         ),
-      );
+        const SizedBox(height: 12),
+        Text('لا توجد طلبيات', style: Theme.of(context).textTheme.titleMedium),
+      ],
+    ),
+  );
 
-  Widget _row(BuildContext context, WidgetRef ref, PurchaseOrder po,
-      Map<int, String> names) {
+  Widget _row(
+    BuildContext context,
+    WidgetRef ref,
+    PurchaseOrder po,
+    Map<int, String> names,
+  ) {
     final (color, icon) = _statusStyle(po.status);
-    final canReceive = po.status == PurchaseOrderStatus.pending ||
+    final canReceive =
+        po.status == PurchaseOrderStatus.pending ||
         po.status == PurchaseOrderStatus.partiallyReceived;
 
     return Padding(
@@ -123,11 +137,17 @@ class PurchaseOrdersScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('طلبية #${po.id}',
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-                Text(names[po.supplierId] ?? 'مورد',
-                    style: const TextStyle(
-                        fontSize: 12.5, color: AppColors.textSecondary)),
+                Text(
+                  'طلبية #${po.id}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  names[po.supplierId] ?? 'مورد',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
           ),
@@ -140,11 +160,14 @@ class PurchaseOrdersScreen extends ConsumerWidget {
                 color: color.withValues(alpha: .14),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Text(_statusLabels[po.status]!,
-                  style: TextStyle(
-                      color: AppColors.textOn(color),
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600)),
+              child: Text(
+                _statusLabels[po.status]!,
+                style: TextStyle(
+                  color: AppColors.textOn(color),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -157,8 +180,11 @@ class PurchaseOrdersScreen extends ConsumerWidget {
           if (po.status == PurchaseOrderStatus.pending)
             IconButton(
               tooltip: 'إلغاء الطلبية',
-              icon: const Icon(Icons.cancel_outlined,
-                  size: 18, color: AppColors.danger),
+              icon: const Icon(
+                Icons.cancel_outlined,
+                size: 18,
+                color: AppColors.danger,
+              ),
               onPressed: () => _cancel(context, ref, po),
             ),
         ],
@@ -167,7 +193,10 @@ class PurchaseOrdersScreen extends ConsumerWidget {
   }
 
   Future<void> _cancel(
-      BuildContext context, WidgetRef ref, PurchaseOrder po) async {
+    BuildContext context,
+    WidgetRef ref,
+    PurchaseOrder po,
+  ) async {
     final ok = await showConfirmDialog(
       context,
       title: 'إلغاء الطلبية',

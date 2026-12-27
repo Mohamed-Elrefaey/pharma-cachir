@@ -36,7 +36,12 @@ void main() {
 
     test('toSaleLines يعكس محتوى السلة', () {
       final ctrl = container.read(cartControllerProvider.notifier);
-      ctrl.addProduct(productId: 7, nameAr: 'دواء', unitPriceP: 1200, quantity: 3);
+      ctrl.addProduct(
+        productId: 7,
+        nameAr: 'دواء',
+        unitPriceP: 1200,
+        quantity: 3,
+      );
       final lines = ctrl.toSaleLines();
       expect(lines.single.productId, 7);
       expect(lines.single.quantity, 3);
@@ -55,10 +60,11 @@ void main() {
 
     test('وردية مفتوحة متروكة تُكتشف ثم تُغلق بسبب الاسترداد', () async {
       await db.shiftsDao.openShift(
-          cashierName: 'أحمد',
-          openingCashP: 10000,
-          nowUtc: now,
-          egyptNow: egyptNow);
+        cashierName: 'أحمد',
+        openingCashP: 10000,
+        nowUtc: now,
+        egyptNow: egyptNow,
+      );
 
       // عند الإقلاع: يوجد وردية مفتوحة (محاكاة إغلاق قسري)
       final leftover = await db.shiftsDao.currentOpenShift();
@@ -75,9 +81,9 @@ void main() {
       // لم تعد هناك وردية مفتوحة
       expect(await db.shiftsDao.currentOpenShift(), isNull);
 
-      final closed = await (db.select(db.shifts)
-            ..where((s) => s.id.equals(leftover.id)))
-          .getSingle();
+      final closed = await (db.select(
+        db.shifts,
+      )..where((s) => s.id.equals(leftover.id))).getSingle();
       expect(closed.status, ShiftStatus.closed);
       expect(closed.closeReason, ShiftCloseReason.crashRecovered);
     });

@@ -6,8 +6,10 @@ import '../../core/time/app_clock.dart';
 import '../../data/database/app_database.dart';
 import 'suppliers_providers.dart';
 
-Future<void> showSupplierFormDialog(BuildContext context,
-    {Supplier? existing}) {
+Future<void> showSupplierFormDialog(
+  BuildContext context, {
+  Supplier? existing,
+}) {
   return showDialog<void>(
     context: context,
     builder: (_) => _SupplierFormDialog(existing: existing),
@@ -47,21 +49,24 @@ class _State extends ConsumerState<_SupplierFormDialog> {
     final companion = SuppliersCompanion(
       name: Value(_name.text.trim()),
       phone: Value(_phone.text.trim().isEmpty ? null : _phone.text.trim()),
-      address:
-          Value(_address.text.trim().isEmpty ? null : _address.text.trim()),
+      address: Value(
+        _address.text.trim().isEmpty ? null : _address.text.trim(),
+      ),
       notes: Value(_notes.text.trim().isEmpty ? null : _notes.text.trim()),
     );
     if (_isEdit) {
       await dao.updateSupplier(widget.existing!.id, companion);
     } else {
       final now = ref.read(appClockProvider).nowUtc();
-      await dao.addSupplier(SuppliersCompanion.insert(
-        name: _name.text.trim(),
-        phone: companion.phone,
-        address: companion.address,
-        notes: companion.notes,
-        createdAt: now,
-      ));
+      await dao.addSupplier(
+        SuppliersCompanion.insert(
+          name: _name.text.trim(),
+          phone: companion.phone,
+          address: companion.address,
+          notes: companion.notes,
+          createdAt: now,
+        ),
+      );
     }
     if (mounted) Navigator.pop(context);
   }
@@ -82,30 +87,34 @@ class _State extends ConsumerState<_SupplierFormDialog> {
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'الاسم إلزامي' : null,
                 decoration: const InputDecoration(
-                    labelText: 'اسم المورد *',
-                    prefixIcon: Icon(Icons.business_rounded)),
+                  labelText: 'اسم المورد *',
+                  prefixIcon: Icon(Icons.business_rounded),
+                ),
               ),
               const SizedBox(height: 14),
               TextFormField(
                 controller: _phone,
                 decoration: const InputDecoration(
-                    labelText: 'رقم التليفون',
-                    prefixIcon: Icon(Icons.phone_rounded)),
+                  labelText: 'رقم التليفون',
+                  prefixIcon: Icon(Icons.phone_rounded),
+                ),
               ),
               const SizedBox(height: 14),
               TextFormField(
                 controller: _address,
                 decoration: const InputDecoration(
-                    labelText: 'العنوان',
-                    prefixIcon: Icon(Icons.location_on_rounded)),
+                  labelText: 'العنوان',
+                  prefixIcon: Icon(Icons.location_on_rounded),
+                ),
               ),
               const SizedBox(height: 14),
               TextFormField(
                 controller: _notes,
                 maxLines: 2,
                 decoration: const InputDecoration(
-                    labelText: 'ملاحظات',
-                    prefixIcon: Icon(Icons.notes_rounded)),
+                  labelText: 'ملاحظات',
+                  prefixIcon: Icon(Icons.notes_rounded),
+                ),
               ),
             ],
           ),
@@ -113,8 +122,9 @@ class _State extends ConsumerState<_SupplierFormDialog> {
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('إلغاء')),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('إلغاء'),
+        ),
         ElevatedButton(onPressed: _save, child: const Text('حفظ')),
       ],
     );

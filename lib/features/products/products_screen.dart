@@ -65,16 +65,19 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen>
   }
 
   Future<void> _import() async {
-    final file = await openFile(acceptedTypeGroups: [
-      const XTypeGroup(label: 'Excel', extensions: ['xlsx']),
-    ]);
+    final file = await openFile(
+      acceptedTypeGroups: [
+        const XTypeGroup(label: 'Excel', extensions: ['xlsx']),
+      ],
+    );
     if (file == null) return;
     setState(() => _busy = true);
     try {
       final bytes = await file.readAsBytes();
       final now = ref.read(appClockProvider).nowUtc();
-      final result =
-          await ref.read(excelServiceProvider).import(bytes, nowUtc: now);
+      final result = await ref
+          .read(excelServiceProvider)
+          .import(bytes, nowUtc: now);
       _toast('اكتمل الاستيراد — $result');
     } catch (e) {
       _toast('تعذّر الاستيراد: $e', error: true);
@@ -85,10 +88,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen>
 
   void _toast(String msg, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(msg),
-      backgroundColor: error ? AppColors.dangerFill : AppColors.primaryFill,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: error ? AppColors.dangerFill : AppColors.primaryFill,
+      ),
+    );
   }
 
   @override
@@ -99,8 +104,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen>
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
           child: Row(
             children: [
-              Text('المنتجات',
-                  style: Theme.of(context).textTheme.headlineMedium),
+              Text(
+                'المنتجات',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
               const SizedBox(width: 20),
               OutlinedButton.icon(
                 onPressed: _busy ? null : _export,
@@ -181,14 +188,19 @@ class _ProductsTabState extends ConsumerState<_ProductsTab>
       _updateQuery(code);
     } else if (widget.type == ProductType.withBarcode) {
       // منتج ممسوح غير موجود → فتح نموذج الإضافة بالباركود جاهزًا (PRD-03)
-      await showProductFormDialog(context,
-          lockedBarcode: code, type: ProductType.withBarcode);
+      await showProductFormDialog(
+        context,
+        lockedBarcode: code,
+        type: ProductType.withBarcode,
+      );
     }
   }
 
   void _updateQuery(String text) {
-    ref.read(productsQueryProvider(widget.type).notifier).state =
-        ProductsQuery(text: text, page: 0);
+    ref.read(productsQueryProvider(widget.type).notifier).state = ProductsQuery(
+      text: text,
+      page: 0,
+    );
   }
 
   @override
@@ -227,7 +239,8 @@ class _ProductsTabState extends ConsumerState<_ProductsTab>
               ),
               const SizedBox(width: 12),
               ElevatedButton.icon(
-                onPressed: () => showProductFormDialog(context, type: widget.type),
+                onPressed: () =>
+                    showProductFormDialog(context, type: widget.type),
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: const Text('إضافة منتج'),
               ),
@@ -237,12 +250,9 @@ class _ProductsTabState extends ConsumerState<_ProductsTab>
           Expanded(
             child: Card(
               child: listAsync.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => Center(child: Text('خطأ: $e')),
-                data: (rows) => rows.isEmpty
-                    ? _emptyState()
-                    : _table(rows),
+                data: (rows) => rows.isEmpty ? _emptyState() : _table(rows),
               ),
             ),
           ),
@@ -258,17 +268,23 @@ class _ProductsTabState extends ConsumerState<_ProductsTab>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.inventory_2_outlined,
-              size: 56, color: AppColors.textMuted),
+          const Icon(
+            Icons.inventory_2_outlined,
+            size: 56,
+            color: AppColors.textMuted,
+          ),
           const SizedBox(height: 16),
-          Text('لا توجد منتجات',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'لا توجد منتجات',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 6),
-          Text('ابدأ بإضافة منتج أو مسح باركود',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: AppColors.textSecondary)),
+          Text(
+            'ابدأ بإضافة منتج أو مسح باركود',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+          ),
         ],
       ),
     );
@@ -283,8 +299,8 @@ class _ProductsTabState extends ConsumerState<_ProductsTab>
             color: AppColors.surfaceRaised,
             borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
           ),
-          child: Row(
-            children: const [
+          child: const Row(
+            children: [
               Expanded(flex: 4, child: _HeaderCell('المنتج')),
               Expanded(flex: 2, child: _HeaderCell('الكود')),
               Expanded(flex: 2, child: _HeaderCell('الفئة')),
@@ -319,27 +335,38 @@ class _ProductsTabState extends ConsumerState<_ProductsTab>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(p.nameAr,
-                      style: const TextStyle(fontWeight: FontWeight.w500)),
+                  Text(
+                    p.nameAr,
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
                   if (p.nameEn != null && p.nameEn!.isNotEmpty)
-                    Text(p.nameEn!,
-                        style: const TextStyle(
-                            fontSize: 12, color: AppColors.textMuted)),
+                    Text(
+                      p.nameEn!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
                 ],
               ),
             ),
             Expanded(
               flex: 2,
-              child: Text(p.barcode,
-                  style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 12.5,
-                      color: AppColors.textSecondary)),
+              child: Text(
+                p.barcode,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12.5,
+                  color: AppColors.textSecondary,
+                ),
+              ),
             ),
             Expanded(
               flex: 2,
-              child: Text(p.category ?? '—',
-                  style: const TextStyle(color: AppColors.textSecondary)),
+              child: Text(
+                p.category ?? '—',
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
             ),
             Expanded(
               flex: 2,
@@ -347,7 +374,9 @@ class _ProductsTabState extends ConsumerState<_ProductsTab>
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: (lowStock ? AppColors.warning : AppColors.primary)
                           .withValues(alpha: .14),
@@ -357,8 +386,7 @@ class _ProductsTabState extends ConsumerState<_ProductsTab>
                       '${row.stock}',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color:
-                            lowStock ? AppColors.warning : AppColors.primary,
+                        color: lowStock ? AppColors.warning : AppColors.primary,
                       ),
                     ),
                   ),
@@ -367,8 +395,10 @@ class _ProductsTabState extends ConsumerState<_ProductsTab>
             ),
             Expanded(
               flex: 2,
-              child: Text(Money.format(p.salePriceP),
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              child: Text(
+                Money.format(p.salePriceP),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
             SizedBox(
               width: 96,
@@ -382,8 +412,11 @@ class _ProductsTabState extends ConsumerState<_ProductsTab>
                   ),
                   IconButton(
                     tooltip: 'حذف',
-                    icon: const Icon(Icons.delete_outline_rounded,
-                        size: 18, color: AppColors.danger),
+                    icon: const Icon(
+                      Icons.delete_outline_rounded,
+                      size: 18,
+                      color: AppColors.danger,
+                    ),
                     onPressed: () => _delete(p),
                   ),
                 ],
@@ -407,31 +440,40 @@ class _ProductsTabState extends ConsumerState<_ProductsTab>
     final db = ref.read(databaseProvider);
     final now = ref.read(appClockProvider).nowUtc();
     // حذف منطقي (soft delete) للحفاظ على سلامة الفواتير التاريخية
-    await (db.update(db.products)..where((t) => t.id.equals(p.id)))
-        .write(ProductsCompanion(isActive: const Value(false), updatedAt: Value(now)));
+    await (db.update(db.products)..where((t) => t.id.equals(p.id))).write(
+      ProductsCompanion(isActive: const Value(false), updatedAt: Value(now)),
+    );
   }
 
   Widget _paginationBar(ProductsQuery query, int count, int totalPages) {
     return Row(
       children: [
-        Text('إجمالي: $count منتج',
-            style: const TextStyle(color: AppColors.textSecondary)),
+        Text(
+          'إجمالي: $count منتج',
+          style: const TextStyle(color: AppColors.textSecondary),
+        ),
         const Spacer(),
         IconButton(
           icon: const Icon(Icons.chevron_right_rounded),
           onPressed: query.page > 0
-              ? () => ref
-                  .read(productsQueryProvider(widget.type).notifier)
-                  .state = query.copyWith(page: query.page - 1)
+              ? () =>
+                    ref
+                        .read(productsQueryProvider(widget.type).notifier)
+                        .state = query.copyWith(
+                      page: query.page - 1,
+                    )
               : null,
         ),
         Text('${query.page + 1} / $totalPages'),
         IconButton(
           icon: const Icon(Icons.chevron_left_rounded),
           onPressed: (query.page + 1) < totalPages
-              ? () => ref
-                  .read(productsQueryProvider(widget.type).notifier)
-                  .state = query.copyWith(page: query.page + 1)
+              ? () =>
+                    ref
+                        .read(productsQueryProvider(widget.type).notifier)
+                        .state = query.copyWith(
+                      page: query.page + 1,
+                    )
               : null,
         ),
       ],
@@ -453,10 +495,13 @@ class _HeaderCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(text,
-        style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 13,
-            color: AppColors.textSecondary));
+    return Text(
+      text,
+      style: const TextStyle(
+        fontWeight: FontWeight.w600,
+        fontSize: 13,
+        color: AppColors.textSecondary,
+      ),
+    );
   }
 }

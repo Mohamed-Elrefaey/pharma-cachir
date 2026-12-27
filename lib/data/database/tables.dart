@@ -29,7 +29,8 @@ class Products extends Table {
   IntColumn get defaultSupplierId =>
       integer().nullable().references(Suppliers, #id)();
 
-  IntColumn get lowStockThreshold => integer().withDefault(const Constant(10))();
+  IntColumn get lowStockThreshold =>
+      integer().withDefault(const Constant(10))();
   IntColumn get piecesPerCarton => integer().nullable()();
 
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
@@ -50,7 +51,10 @@ class StockBalances extends Table {
   Set<Column> get primaryKey => {productId};
 }
 
-@TableIndex(name: 'idx_batches_product_expiry', columns: {#productId, #expiryDate})
+@TableIndex(
+  name: 'idx_batches_product_expiry',
+  columns: {#productId, #expiryDate},
+)
 class ProductBatches extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get productId => integer().references(Products, #id)();

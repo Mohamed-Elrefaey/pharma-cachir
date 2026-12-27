@@ -53,7 +53,10 @@ abstract final class AppTheme {
       // M3 defaults trailing text to labelSmall, too small for prices.
       listTileTheme: const ListTileThemeData(
         leadingAndTrailingTextStyle: TextStyle(
-            fontFamily: fontFamily, fontSize: 15, color: AppColors.textPrimary),
+          fontFamily: fontFamily,
+          fontSize: 15,
+          color: AppColors.textPrimary,
+        ),
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
@@ -83,7 +86,9 @@ abstract final class AppTheme {
             fontWeight: FontWeight.w600,
           ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           elevation: 0,
         ),
       ),
@@ -97,7 +102,9 @@ abstract final class AppTheme {
             fontWeight: FontWeight.w500,
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -114,8 +121,10 @@ abstract final class AppTheme {
         fillColor: AppColors.neutral,
         hintStyle: const TextStyle(color: AppColors.textMuted),
         labelStyle: const TextStyle(color: AppColors.textSecondary),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.border),
@@ -147,15 +156,15 @@ abstract final class AppTheme {
           fontSize: 13,
         ),
       ),
-      dataTableTheme: DataTableThemeData(
-        headingRowColor: const WidgetStatePropertyAll(AppColors.surfaceRaised),
-        headingTextStyle: const TextStyle(
+      dataTableTheme: const DataTableThemeData(
+        headingRowColor: WidgetStatePropertyAll(AppColors.surfaceRaised),
+        headingTextStyle: TextStyle(
           fontFamily: fontFamily,
           fontWeight: FontWeight.w600,
           color: AppColors.textSecondary,
           fontSize: 13,
         ),
-        dataTextStyle: const TextStyle(
+        dataTextStyle: TextStyle(
           fontFamily: fontFamily,
           color: AppColors.textPrimary,
           fontSize: 14,
@@ -198,25 +207,37 @@ abstract final class AppTheme {
     // Merge onto the applied styles: replacing them with bare TextStyles
     // dropped the app font and text color from body/title/label text.
     return t.copyWith(
-      displayLarge: t.displayLarge!
-          .copyWith(fontSize: 44, fontWeight: FontWeight.w700, height: 1.2),
-      headlineMedium:
-          t.headlineMedium!.copyWith(fontSize: 26, fontWeight: FontWeight.w700),
-      titleLarge: t.titleLarge!.copyWith(fontSize: 19, fontWeight: FontWeight.w600),
-      titleMedium:
-          t.titleMedium!.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+      displayLarge: t.displayLarge!.copyWith(
+        fontSize: 44,
+        fontWeight: FontWeight.w700,
+        height: 1.2,
+      ),
+      headlineMedium: t.headlineMedium!.copyWith(
+        fontSize: 26,
+        fontWeight: FontWeight.w700,
+      ),
+      titleLarge: t.titleLarge!.copyWith(
+        fontSize: 19,
+        fontWeight: FontWeight.w600,
+      ),
+      titleMedium: t.titleMedium!.copyWith(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+      ),
       bodyLarge: t.bodyLarge!.copyWith(fontSize: 15, height: 1.55),
       bodyMedium: t.bodyMedium!.copyWith(fontSize: 14, height: 1.5),
       labelLarge: t.labelLarge!.copyWith(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          letterSpacing: .2,
-          color: AppColors.textSecondary),
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        letterSpacing: .2,
+        color: AppColors.textSecondary,
+      ),
       labelSmall: t.labelSmall!.copyWith(
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-          letterSpacing: .4,
-          color: AppColors.textMuted),
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        letterSpacing: .4,
+        color: AppColors.textMuted,
+      ),
     );
   }
 }

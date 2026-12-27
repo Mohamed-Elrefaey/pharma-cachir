@@ -41,8 +41,10 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
           child: Row(
             children: [
-              Text('المخزون',
-                  style: Theme.of(context).textTheme.headlineMedium),
+              Text(
+                'المخزون',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
               const Spacer(),
               TabBar(
                 controller: _tabs,
@@ -63,10 +65,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
         Expanded(
           child: TabBarView(
             controller: _tabs,
-            children: const [
-              _StockPanel(),
-              _ExpiryPanel(),
-            ],
+            children: const [_StockPanel(), _ExpiryPanel()],
           ),
         ),
       ],
@@ -97,14 +96,18 @@ class _StockPanelState extends ConsumerState<_StockPanel> {
 
   void _setFilter(InventoryFilter f) {
     final q = ref.read(inventoryQueryProvider);
-    ref.read(inventoryQueryProvider.notifier).state =
-        q.copyWith(filter: f, page: 0);
+    ref.read(inventoryQueryProvider.notifier).state = q.copyWith(
+      filter: f,
+      page: 0,
+    );
   }
 
   void _setText(String t) {
     final q = ref.read(inventoryQueryProvider);
-    ref.read(inventoryQueryProvider.notifier).state =
-        q.copyWith(text: t, page: 0);
+    ref.read(inventoryQueryProvider.notifier).state = q.copyWith(
+      text: t,
+      page: 0,
+    );
   }
 
   @override
@@ -159,11 +162,9 @@ class _StockPanelState extends ConsumerState<_StockPanel> {
           Expanded(
             child: Card(
               child: listAsync.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => Center(child: Text('خطأ: $e')),
-                data: (rows) =>
-                    rows.isEmpty ? _empty() : _table(rows),
+                data: (rows) => rows.isEmpty ? _empty() : _table(rows),
               ),
             ),
           ),
@@ -179,11 +180,13 @@ class _StockPanelState extends ConsumerState<_StockPanel> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.inventory_outlined,
-              size: 56, color: AppColors.textMuted),
+          const Icon(
+            Icons.inventory_outlined,
+            size: 56,
+            color: AppColors.textMuted,
+          ),
           const SizedBox(height: 12),
-          Text('لا توجد نتائج',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text('لا توجد نتائج', style: Theme.of(context).textTheme.titleMedium),
         ],
       ),
     );
@@ -198,8 +201,8 @@ class _StockPanelState extends ConsumerState<_StockPanel> {
             color: AppColors.surfaceRaised,
             borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
           ),
-          child: Row(
-            children: const [
+          child: const Row(
+            children: [
               Expanded(flex: 4, child: _H('المنتج / الكود')),
               Expanded(flex: 2, child: _H('الكمية')),
               Expanded(flex: 2, child: _H('الحالة')),
@@ -235,47 +238,62 @@ class _StockPanelState extends ConsumerState<_StockPanel> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(r.product.nameAr,
-                    style: const TextStyle(fontWeight: FontWeight.w500)),
-                Text(r.product.barcode,
-                    style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 12,
-                        color: AppColors.textMuted)),
+                Text(
+                  r.product.nameAr,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+                Text(
+                  r.product.barcode,
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                  ),
+                ),
               ],
             ),
           ),
           Expanded(
             flex: 2,
-            child: Text('${r.stock}',
-                style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                    color: AppColors.textOn(statusColor))),
+            child: Text(
+              '${r.stock}',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+                color: AppColors.textOn(statusColor),
+              ),
+            ),
           ),
           Expanded(
             flex: 2,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: .14),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(statusText,
-                    style: TextStyle(
-                        color: statusColor,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600)),
+                child: Text(
+                  statusText,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
           ),
           Expanded(
             flex: 2,
-            child: Text(Money.format(r.product.salePriceP),
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(
+              Money.format(r.product.salePriceP),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
           SizedBox(
             width: 96,
@@ -284,13 +302,19 @@ class _StockPanelState extends ConsumerState<_StockPanel> {
                 IconButton(
                   tooltip: 'تعديل الكمية',
                   icon: const Icon(Icons.tune_rounded, size: 18),
-                  onPressed: () => showAdjustQuantityDialog(context,
-                      product: r.product, currentStock: r.stock),
+                  onPressed: () => showAdjustQuantityDialog(
+                    context,
+                    product: r.product,
+                    currentStock: r.stock,
+                  ),
                 ),
                 IconButton(
                   tooltip: 'تالف (كل الرصيد)',
-                  icon: const Icon(Icons.report_gmailerrorred_rounded,
-                      size: 18, color: AppColors.warning),
+                  icon: const Icon(
+                    Icons.report_gmailerrorred_rounded,
+                    size: 18,
+                    color: AppColors.warning,
+                  ),
                   onPressed: r.stock > 0 ? () => _damageAll(r) : null,
                 ),
               ],
@@ -305,15 +329,16 @@ class _StockPanelState extends ConsumerState<_StockPanel> {
     final ok = await showConfirmDialog(
       context,
       title: 'تسجيل تالف',
-      message:
-          'خصم كامل رصيد «${r.product.nameAr}» (${r.stock} قطعة) كتالف؟',
+      message: 'خصم كامل رصيد «${r.product.nameAr}» (${r.stock} قطعة) كتالف؟',
       confirmLabel: 'تأكيد التالف',
       destructive: true,
     );
     if (!ok) return;
     final now = ref.read(appClockProvider).nowUtc();
     // نصل الرصيد إلى صفر ونسجّله كتالف
-    await ref.read(inventoryDaoProvider).adjustToQuantity(
+    await ref
+        .read(inventoryDaoProvider)
+        .adjustToQuantity(
           productId: r.product.id,
           newQuantity: 0,
           movementType: StockMovementType.damage,
@@ -324,24 +349,32 @@ class _StockPanelState extends ConsumerState<_StockPanel> {
   }
 
   Widget _footer(
-      InventoryQuery query, AsyncValue<InventorySummary> summaryAsync) {
+    InventoryQuery query,
+    AsyncValue<InventorySummary> summaryAsync,
+  ) {
     final summary = summaryAsync.valueOrNull;
     return Row(
       children: [
         if (summary != null) ...[
-          Text('إجمالي المنتجات: ${summary.totalProducts}',
-              style: const TextStyle(color: AppColors.textSecondary)),
+          Text(
+            'إجمالي المنتجات: ${summary.totalProducts}',
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
           const SizedBox(width: 24),
-          Text('قيمة المخزون (تكلفة): ${Money.format(summary.stockValueP)}',
-              style: const TextStyle(
-                  color: AppColors.primary, fontWeight: FontWeight.w600)),
+          Text(
+            'قيمة المخزون (تكلفة): ${Money.format(summary.stockValueP)}',
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
         const Spacer(),
         IconButton(
           icon: const Icon(Icons.chevron_right_rounded),
           onPressed: query.page > 0
-              ? () => ref.read(inventoryQueryProvider.notifier).state =
-                  query.copyWith(page: query.page - 1)
+              ? () => ref.read(inventoryQueryProvider.notifier).state = query
+                    .copyWith(page: query.page - 1)
               : null,
         ),
         Text('صفحة ${query.page + 1}'),
@@ -383,11 +416,16 @@ class _ExpiryPanel extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.verified_rounded,
-                      size: 56, color: AppColors.primary),
+                  const Icon(
+                    Icons.verified_rounded,
+                    size: 56,
+                    color: AppColors.primary,
+                  ),
                   const SizedBox(height: 12),
-                  Text('لا توجد دفعات قاربت على الانتهاء',
-                      style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'لا توجد دفعات قاربت على الانتهاء',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ],
               ),
             );
@@ -408,12 +446,28 @@ class _ExpiryPanel extends ConsumerWidget {
     );
   }
 
-  Widget _bucketSection(BuildContext context, WidgetRef ref,
-      ExpiryBucket bucket, List<ExpiryBatchRow> rows) {
+  Widget _bucketSection(
+    BuildContext context,
+    WidgetRef ref,
+    ExpiryBucket bucket,
+    List<ExpiryBatchRow> rows,
+  ) {
     final (title, color, icon) = switch (bucket) {
-      ExpiryBucket.expired => ('منتهي الصلاحية', AppColors.danger, Icons.dangerous_rounded),
-      ExpiryBucket.within7 => ('خلال 7 أيام', AppColors.warning, Icons.warning_amber_rounded),
-      ExpiryBucket.within30 => ('خلال 30 يومًا', AppColors.secondary, Icons.schedule_rounded),
+      ExpiryBucket.expired => (
+        'منتهي الصلاحية',
+        AppColors.danger,
+        Icons.dangerous_rounded,
+      ),
+      ExpiryBucket.within7 => (
+        'خلال 7 أيام',
+        AppColors.warning,
+        Icons.warning_amber_rounded,
+      ),
+      ExpiryBucket.within30 => (
+        'خلال 30 يومًا',
+        AppColors.secondary,
+        Icons.schedule_rounded,
+      ),
     };
 
     return Column(
@@ -425,24 +479,29 @@ class _ExpiryPanel extends ConsumerWidget {
             children: [
               Icon(icon, color: color, size: 20),
               const SizedBox(width: 8),
-              Text(title,
-                  style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                      color: AppColors.textOn(color))),
+              Text(
+                title,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                  color: AppColors.textOn(color),
+                ),
+              ),
               const SizedBox(width: 8),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: .14),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text('${rows.length}',
-                    style: TextStyle(
-                        color: AppColors.textOn(color),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600)),
+                child: Text(
+                  '${rows.length}',
+                  style: TextStyle(
+                    color: AppColors.textOn(color),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
@@ -461,16 +520,20 @@ class _ExpiryPanel extends ConsumerWidget {
     );
   }
 
-  Widget _expiryRow(BuildContext context, WidgetRef ref, ExpiryBatchRow r,
-      Color color) {
+  Widget _expiryRow(
+    BuildContext context,
+    WidgetRef ref,
+    ExpiryBatchRow r,
+    Color color,
+  ) {
     final d = r.expiryDate;
     final dateStr =
         '${d.year}/${d.month.toString().padLeft(2, '0')}/${d.day.toString().padLeft(2, '0')}';
     final daysLabel = r.daysLeft < 0
         ? 'منذ ${r.daysLeft.abs()} يوم'
         : r.daysLeft == 0
-            ? 'ينتهي اليوم'
-            : 'باقٍ ${r.daysLeft} يوم';
+        ? 'ينتهي اليوم'
+        : 'باقٍ ${r.daysLeft} يوم';
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -478,32 +541,50 @@ class _ExpiryPanel extends ConsumerWidget {
         children: [
           Expanded(
             flex: 4,
-            child: Text(r.product.nameAr,
-                style: const TextStyle(fontWeight: FontWeight.w500)),
+            child: Text(
+              r.product.nameAr,
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
           ),
           Expanded(
             flex: 2,
-            child: Text('صلاحية: $dateStr',
-                style: const TextStyle(
-                    fontSize: 13, color: AppColors.textSecondary)),
+            child: Text(
+              'صلاحية: $dateStr',
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            ),
           ),
           Expanded(
             flex: 2,
-            child: Text(daysLabel,
-                style: TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textOn(color))),
+            child: Text(
+              daysLabel,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textOn(color),
+              ),
+            ),
           ),
           Expanded(
             flex: 2,
-            child: Text('الكمية: ${r.quantity}',
-                style: const TextStyle(fontWeight: FontWeight.w600)),
+            child: Text(
+              'الكمية: ${r.quantity}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
           TextButton.icon(
             onPressed: () => _writeOff(context, ref, r),
-            icon: const Icon(Icons.delete_sweep_rounded,
-                size: 18, color: AppColors.danger),
-            label: const Text('تالف',
-                style: TextStyle(color: AppColors.dangerText)),
+            icon: const Icon(
+              Icons.delete_sweep_rounded,
+              size: 18,
+              color: AppColors.danger,
+            ),
+            label: const Text(
+              'تالف',
+              style: TextStyle(color: AppColors.dangerText),
+            ),
           ),
         ],
       ),
@@ -511,7 +592,10 @@ class _ExpiryPanel extends ConsumerWidget {
   }
 
   Future<void> _writeOff(
-      BuildContext context, WidgetRef ref, ExpiryBatchRow r) async {
+    BuildContext context,
+    WidgetRef ref,
+    ExpiryBatchRow r,
+  ) async {
     final ok = await showConfirmDialog(
       context,
       title: 'تالف الدفعة',
@@ -533,9 +617,12 @@ class _H extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 13,
-          color: AppColors.textSecondary));
+  Widget build(BuildContext context) => Text(
+    text,
+    style: const TextStyle(
+      fontWeight: FontWeight.w600,
+      fontSize: 13,
+      color: AppColors.textSecondary,
+    ),
+  );
 }

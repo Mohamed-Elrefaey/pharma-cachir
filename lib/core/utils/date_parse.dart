@@ -9,14 +9,20 @@ abstract final class DateParse {
     final iso = RegExp(r'^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$').firstMatch(s);
     if (iso != null) {
       return _build(
-          int.parse(iso.group(1)!), int.parse(iso.group(2)!), int.parse(iso.group(3)!));
+        int.parse(iso.group(1)!),
+        int.parse(iso.group(2)!),
+        int.parse(iso.group(3)!),
+      );
     }
 
     // dd/mm/yyyy أو dd-mm-yyyy
     final dmy = RegExp(r'^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$').firstMatch(s);
     if (dmy != null) {
       return _build(
-          int.parse(dmy.group(3)!), int.parse(dmy.group(2)!), int.parse(dmy.group(1)!));
+        int.parse(dmy.group(3)!),
+        int.parse(dmy.group(2)!),
+        int.parse(dmy.group(1)!),
+      );
     }
 
     return null;

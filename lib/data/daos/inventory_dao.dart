@@ -65,12 +65,9 @@ class ExpiryBatchRow {
   final ExpiryBucket bucket;
 }
 
-@DriftAccessor(tables: [
-  Products,
-  StockBalances,
-  ProductBatches,
-  StockMovements,
-])
+@DriftAccessor(
+  tables: [Products, StockBalances, ProductBatches, StockMovements],
+)
 class InventoryDao extends DatabaseAccessor<AppDatabase>
     with _$InventoryDaoMixin {
   InventoryDao(super.db);
@@ -92,37 +89,43 @@ class InventoryDao extends DatabaseAccessor<AppDatabase>
     assert(quantity > 0);
 
     // استهلاك الدفعات بترتيب الأقرب انتهاءً
-    final batches = await (select(productBatches)
-          ..where((b) => b.productId.equals(productId))
-          ..orderBy([(b) => OrderingTerm.asc(b.expiryDate)]))
-        .get();
+    final batches =
+        await (select(productBatches)
+              ..where((b) => b.productId.equals(productId))
+              ..orderBy([(b) => OrderingTerm.asc(b.expiryDate)]))
+            .get();
 
     var remaining = quantity;
     for (final batch in batches) {
       if (remaining <= 0) break;
       if (batch.quantity <= remaining) {
         remaining -= batch.quantity;
-        await (delete(productBatches)..where((b) => b.id.equals(batch.id)))
-            .go();
+        await (delete(
+          productBatches,
+        )..where((b) => b.id.equals(batch.id))).go();
       } else {
-        await (update(productBatches)..where((b) => b.id.equals(batch.id)))
-            .write(ProductBatchesCompanion(
-                quantity: Value(batch.quantity - remaining)));
+        await (update(
+          productBatches,
+        )..where((b) => b.id.equals(batch.id))).write(
+          ProductBatchesCompanion(quantity: Value(batch.quantity - remaining)),
+        );
         remaining = 0;
       }
     }
     // ما تبقّى (remaining > 0) يعني بيع بالسالب دون دفعات — نخصمه من الرصيد فقط
 
     await _applyBalanceDelta(productId, -quantity);
-    await into(stockMovements).insert(StockMovementsCompanion.insert(
-      productId: productId,
-      movementType: movementType,
-      quantityChange: -quantity,
-      referenceType: Value(referenceType),
-      referenceId: Value(referenceId),
-      userName: Value(userName),
-      createdAt: now,
-    ));
+    await into(stockMovements).insert(
+      StockMovementsCompanion.insert(
+        productId: productId,
+        movementType: movementType,
+        quantityChange: -quantity,
+        referenceType: Value(referenceType),
+        referenceId: Value(referenceId),
+        userName: Value(userName),
+        createdAt: now,
+      ),
+    );
   }
 
   /// إضافة كمية للمخزون (استلام/مرتجع) مع دفعة صلاحية اختيارية
@@ -138,23 +141,27 @@ class InventoryDao extends DatabaseAccessor<AppDatabase>
   }) async {
     assert(quantity > 0);
     if (expiryDate != null) {
-      await into(productBatches).insert(ProductBatchesCompanion.insert(
-        productId: productId,
-        expiryDate: expiryDate,
-        quantity: quantity,
-        createdAt: now,
-      ));
+      await into(productBatches).insert(
+        ProductBatchesCompanion.insert(
+          productId: productId,
+          expiryDate: expiryDate,
+          quantity: quantity,
+          createdAt: now,
+        ),
+      );
     }
     await _applyBalanceDelta(productId, quantity);
-    await into(stockMovements).insert(StockMovementsCompanion.insert(
-      productId: productId,
-      movementType: movementType,
-      quantityChange: quantity,
-      referenceType: Value(referenceType),
-      referenceId: Value(referenceId),
-      userName: Value(userName),
-      createdAt: now,
-    ));
+    await into(stockMovements).insert(
+      StockMovementsCompanion.insert(
+        productId: productId,
+        movementType: movementType,
+        quantityChange: quantity,
+        referenceType: Value(referenceType),
+        referenceId: Value(referenceId),
+        userName: Value(userName),
+        createdAt: now,
+      ),
+    );
   }
 
   /// تسوية الرصيد إلى قيمة مطلقة (تعديل كمية/جرد) وتسجيل الفرق كحركة
@@ -166,25 +173,29 @@ class InventoryDao extends DatabaseAccessor<AppDatabase>
     String? note,
     String? userName,
   }) async {
-    final balance = await (select(stockBalances)
-          ..where((b) => b.productId.equals(productId)))
-        .getSingleOrNull();
+    final balance = await (select(
+      stockBalances,
+    )..where((b) => b.productId.equals(productId))).getSingleOrNull();
     final current = balance?.quantity ?? 0;
     final delta = newQuantity - current;
     if (delta == 0) return;
 
     await into(stockBalances).insertOnConflictUpdate(
       StockBalancesCompanion(
-          productId: Value(productId), quantity: Value(newQuantity)),
+        productId: Value(productId),
+        quantity: Value(newQuantity),
+      ),
     );
-    await into(stockMovements).insert(StockMovementsCompanion.insert(
-      productId: productId,
-      movementType: movementType,
-      quantityChange: delta,
-      note: Value(note),
-      userName: Value(userName),
-      createdAt: now,
-    ));
+    await into(stockMovements).insert(
+      StockMovementsCompanion.insert(
+        productId: productId,
+        movementType: movementType,
+        quantityChange: delta,
+        note: Value(note),
+        userName: Value(userName),
+        createdAt: now,
+      ),
+    );
   }
 
   /// خصم دفعة كاملة كتالف (من تبويب الصلاحية)
@@ -194,20 +205,22 @@ class InventoryDao extends DatabaseAccessor<AppDatabase>
     String? userName,
   }) async {
     return transaction(() async {
-      final batch = await (select(productBatches)
-            ..where((b) => b.id.equals(batchId)))
-          .getSingleOrNull();
+      final batch = await (select(
+        productBatches,
+      )..where((b) => b.id.equals(batchId))).getSingleOrNull();
       if (batch == null) return;
       await (delete(productBatches)..where((b) => b.id.equals(batchId))).go();
       await _applyBalanceDelta(batch.productId, -batch.quantity);
-      await into(stockMovements).insert(StockMovementsCompanion.insert(
-        productId: batch.productId,
-        movementType: StockMovementType.damage,
-        quantityChange: -batch.quantity,
-        note: Value('تالف — دفعة صلاحية'),
-        userName: Value(userName),
-        createdAt: now,
-      ));
+      await into(stockMovements).insert(
+        StockMovementsCompanion.insert(
+          productId: batch.productId,
+          movementType: StockMovementType.damage,
+          quantityChange: -batch.quantity,
+          note: const Value('تالف — دفعة صلاحية'),
+          userName: Value(userName),
+          createdAt: now,
+        ),
+      );
     });
   }
 
@@ -224,31 +237,44 @@ class InventoryDao extends DatabaseAccessor<AppDatabase>
     int offset = 0,
   }) {
     // الحد الأقصى لـ«قارب الانتهاء» = بداية اليوم + 30 يومًا
-    final cutoff30 =
-        DateTime(egyptNow.year, egyptNow.month, egyptNow.day)
-            .add(const Duration(days: 30));
+    final cutoff30 = DateTime(
+      egyptNow.year,
+      egyptNow.month,
+      egyptNow.day,
+    ).add(const Duration(days: 30));
 
-    final nearestExpiry = subqueryExpression<DateTime>(selectOnly(productBatches)
-      ..addColumns([productBatches.expiryDate.min()])
-      ..where(productBatches.productId.equalsExp(products.id)));
+    final nearestExpiry = subqueryExpression<DateTime>(
+      selectOnly(productBatches)
+        ..addColumns([productBatches.expiryDate.min()])
+        ..where(productBatches.productId.equalsExp(products.id)),
+    );
 
-    final soonQty = subqueryExpression<int>(selectOnly(productBatches)
-      ..addColumns([productBatches.quantity.sum()])
-      ..where(productBatches.productId.equalsExp(products.id) &
-          productBatches.expiryDate.isSmallerOrEqualValue(cutoff30)));
+    final soonQty = subqueryExpression<int>(
+      selectOnly(productBatches)
+        ..addColumns([productBatches.quantity.sum()])
+        ..where(
+          productBatches.productId.equalsExp(products.id) &
+              productBatches.expiryDate.isSmallerOrEqualValue(cutoff30),
+        ),
+    );
 
-    final q = select(products).join([
-      leftOuterJoin(
-          stockBalances, stockBalances.productId.equalsExp(products.id)),
-    ])
-      ..addColumns([nearestExpiry, soonQty])
-      ..where(products.isActive);
+    final q =
+        select(products).join([
+            leftOuterJoin(
+              stockBalances,
+              stockBalances.productId.equalsExp(products.id),
+            ),
+          ])
+          ..addColumns([nearestExpiry, soonQty])
+          ..where(products.isActive);
 
     final qty = stockBalances.quantity;
     switch (filter) {
       case InventoryFilter.low:
-        q.where(qty.isBiggerThanValue(0) &
-            qty.isSmallerOrEqual(products.lowStockThreshold));
+        q.where(
+          qty.isBiggerThanValue(0) &
+              qty.isSmallerOrEqual(products.lowStockThreshold),
+        );
       case InventoryFilter.out:
         q.where(qty.isSmallerOrEqualValue(0) | qty.isNull());
       case InventoryFilter.expiring:
@@ -259,9 +285,11 @@ class InventoryDao extends DatabaseAccessor<AppDatabase>
 
     if (query.trim().isNotEmpty) {
       final like = '%${query.trim()}%';
-      q.where(products.nameAr.like(like) |
-          products.nameEn.like(like) |
-          products.barcode.like(like));
+      q.where(
+        products.nameAr.like(like) |
+            products.nameEn.like(like) |
+            products.barcode.like(like),
+      );
     }
 
     q
@@ -284,29 +312,40 @@ class InventoryDao extends DatabaseAccessor<AppDatabase>
   Stream<InventorySummary> watchSummary() {
     final count = products.id.count();
     final value = (stockBalances.quantity * products.costPriceP).sum();
-    final q = selectOnly(products).join([
-      leftOuterJoin(
-          stockBalances, stockBalances.productId.equalsExp(products.id)),
-    ])
-      ..addColumns([count, value])
-      ..where(products.isActive);
-    return q.watchSingle().map((row) => InventorySummary(
-          totalProducts: row.read(count) ?? 0,
-          stockValueP: row.read(value) ?? 0,
-        ));
+    final q =
+        selectOnly(products).join([
+            leftOuterJoin(
+              stockBalances,
+              stockBalances.productId.equalsExp(products.id),
+            ),
+          ])
+          ..addColumns([count, value])
+          ..where(products.isActive);
+    return q.watchSingle().map(
+      (row) => InventorySummary(
+        totalProducts: row.read(count) ?? 0,
+        stockValueP: row.read(value) ?? 0,
+      ),
+    );
   }
 
   /// تبويب «صلاحية»: كل الدفعات المنتهية أو خلال 30 يومًا، مجمّعة ومرتّبة (EXP-04)
   Stream<List<ExpiryBatchRow>> watchExpiryBatches(DateTime egyptNow) {
-    final cutoff30 =
-        DateTime(egyptNow.year, egyptNow.month, egyptNow.day)
-            .add(const Duration(days: 30));
+    final cutoff30 = DateTime(
+      egyptNow.year,
+      egyptNow.month,
+      egyptNow.day,
+    ).add(const Duration(days: 30));
 
-    final q = select(productBatches).join([
-      innerJoin(products, products.id.equalsExp(productBatches.productId)),
-    ])
-      ..where(productBatches.expiryDate.isSmallerOrEqualValue(cutoff30))
-      ..orderBy([OrderingTerm.asc(productBatches.expiryDate)]);
+    final q =
+        select(productBatches).join([
+            innerJoin(
+              products,
+              products.id.equalsExp(productBatches.productId),
+            ),
+          ])
+          ..where(productBatches.expiryDate.isSmallerOrEqualValue(cutoff30))
+          ..orderBy([OrderingTerm.asc(productBatches.expiryDate)]);
 
     return q.watch().map((rows) {
       return rows.map((row) {
@@ -315,8 +354,8 @@ class InventoryDao extends DatabaseAccessor<AppDatabase>
         final bucket = days < 0
             ? ExpiryBucket.expired
             : days <= 7
-                ? ExpiryBucket.within7
-                : ExpiryBucket.within30;
+            ? ExpiryBucket.within7
+            : ExpiryBucket.within30;
         return ExpiryBatchRow(
           batchId: batch.id,
           product: row.readTable(products),
@@ -346,31 +385,34 @@ class InventoryDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<void> _applyBalanceDelta(int productId, int delta) async {
-    final balance = await (select(stockBalances)
-          ..where((b) => b.productId.equals(productId)))
-        .getSingleOrNull();
+    final balance = await (select(
+      stockBalances,
+    )..where((b) => b.productId.equals(productId))).getSingleOrNull();
     final current = balance?.quantity ?? 0;
     await into(stockBalances).insertOnConflictUpdate(
       StockBalancesCompanion(
-          productId: Value(productId), quantity: Value(current + delta)),
+        productId: Value(productId),
+        quantity: Value(current + delta),
+      ),
     );
   }
 
   /// الرصيد الحالي لمنتج (قد يكون سالبًا)
   Future<int> currentStock(int productId) async {
-    final b = await (select(stockBalances)
-          ..where((s) => s.productId.equals(productId)))
-        .getSingleOrNull();
+    final b = await (select(
+      stockBalances,
+    )..where((s) => s.productId.equals(productId))).getSingleOrNull();
     return b?.quantity ?? 0;
   }
 
   /// أقرب دفعة صلاحية (الأقرب انتهاءً) — للتحقق من منع بيع المنتهي
   Future<DateTime?> nearestValidExpiry(int productId) async {
-    final batch = await (select(productBatches)
-          ..where((b) => b.productId.equals(productId))
-          ..orderBy([(b) => OrderingTerm.asc(b.expiryDate)])
-          ..limit(1))
-        .getSingleOrNull();
+    final batch =
+        await (select(productBatches)
+              ..where((b) => b.productId.equals(productId))
+              ..orderBy([(b) => OrderingTerm.asc(b.expiryDate)])
+              ..limit(1))
+            .getSingleOrNull();
     return batch?.expiryDate;
   }
 }

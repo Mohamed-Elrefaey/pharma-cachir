@@ -11,7 +11,7 @@ abstract final class WinSpool {
   /// أسماء الطابعات المثبّتة على Windows
   static List<String> listPrinters() {
     if (!Platform.isWindows) return const [];
-    final flags = PRINTER_ENUM_LOCAL | PRINTER_ENUM_CONNECTIONS;
+    const flags = PRINTER_ENUM_LOCAL | PRINTER_ENUM_CONNECTIONS;
     final pcbNeeded = calloc<DWORD>();
     final pcReturned = calloc<DWORD>();
     try {
@@ -23,7 +23,14 @@ abstract final class WinSpool {
       final buffer = calloc<BYTE>(cb);
       try {
         final ok = EnumPrinters(
-            flags, nullptr, 4, buffer, cb, pcbNeeded, pcReturned);
+          flags,
+          nullptr,
+          4,
+          buffer,
+          cb,
+          pcbNeeded,
+          pcReturned,
+        );
         if (ok == 0) return const [];
         final count = pcReturned.value;
         final printers = buffer.cast<PRINTER_INFO_4>();
@@ -69,7 +76,11 @@ abstract final class WinSpool {
 
         dataPtr.asTypedList(data.length).setAll(0, data);
         final wrote = WritePrinter(
-            hPrinter, dataPtr.cast(), data.length, bytesWritten);
+          hPrinter,
+          dataPtr.cast(),
+          data.length,
+          bytesWritten,
+        );
 
         EndPagePrinter(hPrinter);
         EndDocPrinter(hPrinter);

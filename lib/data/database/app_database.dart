@@ -34,38 +34,41 @@ abstract final class SettingKeys {
   static const cashierProductsCollapsed = 'cashier_products_collapsed';
 }
 
-@DriftDatabase(tables: [
-  Products,
-  StockBalances,
-  ProductBatches,
-  StockMovements,
-  Invoices,
-  InvoiceLines,
-  Payments,
-  Returns,
-  ReturnItems,
-  Shifts,
-  Suppliers,
-  SupplierPayments,
-  PurchaseOrders,
-  PoItems,
-  GoodsReceipts,
-  GrItems,
-  Stocktakes,
-  StocktakeItems,
-  PriceHistory,
-  Users,
-  AppSettings,
-  AuditLog,
-  BarcodeCounters,
-], daos: [
-  ProductsDao,
-  InventoryDao,
-  SalesDao,
-  ShiftsDao,
-  SuppliersDao,
-  ReportsDao,
-])
+@DriftDatabase(
+  tables: [
+    Products,
+    StockBalances,
+    ProductBatches,
+    StockMovements,
+    Invoices,
+    InvoiceLines,
+    Payments,
+    Returns,
+    ReturnItems,
+    Shifts,
+    Suppliers,
+    SupplierPayments,
+    PurchaseOrders,
+    PoItems,
+    GoodsReceipts,
+    GrItems,
+    Stocktakes,
+    StocktakeItems,
+    PriceHistory,
+    Users,
+    AppSettings,
+    AuditLog,
+    BarcodeCounters,
+  ],
+  daos: [
+    ProductsDao,
+    InventoryDao,
+    SalesDao,
+    ShiftsDao,
+    SuppliersDao,
+    ReportsDao,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
@@ -76,22 +79,24 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          await _seed();
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
+    onCreate: (m) async {
+      await m.createAll();
+      await _seed();
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 
   /// البذور الأولية عند أول تشغيل
   Future<void> _seed() async {
-    await into(users).insert(UsersCompanion.insert(
-      name: 'المدير',
-      role: UserRole.owner,
-      pinHash: Value(PinHasher.hash('1234')),
-    ));
+    await into(users).insert(
+      UsersCompanion.insert(
+        name: 'المدير',
+        role: UserRole.owner,
+        pinHash: Value(PinHasher.hash('1234')),
+      ),
+    );
 
     final defaults = <String, String>{
       SettingKeys.pharmacyName: 'صيدليتي',
@@ -104,16 +109,19 @@ class AppDatabase extends _$AppDatabase {
       SettingKeys.cashierProductsCollapsed: '0',
     };
     for (final e in defaults.entries) {
-      await into(appSettings)
-          .insert(AppSettingsCompanion.insert(key: e.key, value: e.value));
+      await into(
+        appSettings,
+      ).insert(AppSettingsCompanion.insert(key: e.key, value: e.value));
     }
 
     // عدّاد الأكواد الداخلية (بادئة 200)
     await into(barcodeCounters).insert(
-        BarcodeCountersCompanion.insert(counterKey: 'internal_product_code'));
+      BarcodeCountersCompanion.insert(counterKey: 'internal_product_code'),
+    );
     // عدّاد باركود الفواتير
-    await into(barcodeCounters)
-        .insert(BarcodeCountersCompanion.insert(counterKey: 'invoice_barcode'));
+    await into(
+      barcodeCounters,
+    ).insert(BarcodeCountersCompanion.insert(counterKey: 'invoice_barcode'));
   }
 
   // -------------------------------------------------------------------------
@@ -121,8 +129,9 @@ class AppDatabase extends _$AppDatabase {
   // -------------------------------------------------------------------------
 
   Future<String?> getSetting(String key) async {
-    final row = await (select(appSettings)..where((s) => s.key.equals(key)))
-        .getSingleOrNull();
+    final row = await (select(
+      appSettings,
+    )..where((s) => s.key.equals(key))).getSingleOrNull();
     return row?.value;
   }
 
@@ -134,7 +143,8 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> setSetting(String key, String value) {
     return into(appSettings).insertOnConflictUpdate(
-        AppSettingsCompanion.insert(key: key, value: value));
+      AppSettingsCompanion.insert(key: key, value: value),
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -143,9 +153,9 @@ class AppDatabase extends _$AppDatabase {
 
   Future<int> nextCounterValue(String counterKey) async {
     return transaction(() async {
-      final row = await (select(barcodeCounters)
-            ..where((c) => c.counterKey.equals(counterKey)))
-          .getSingleOrNull();
+      final row = await (select(
+        barcodeCounters,
+      )..where((c) => c.counterKey.equals(counterKey))).getSingleOrNull();
       final current = row?.nextValue ?? 1;
       await into(barcodeCounters).insertOnConflictUpdate(
         BarcodeCountersCompanion(
@@ -162,9 +172,10 @@ class AppDatabase extends _$AppDatabase {
   // -------------------------------------------------------------------------
 
   Future<bool> verifyOwnerPin(String pin) async {
-    final owner = await (select(users)
-          ..where((u) => u.role.equalsValue(UserRole.owner) & u.isActive))
-        .getSingleOrNull();
+    final owner =
+        await (select(users)
+              ..where((u) => u.role.equalsValue(UserRole.owner) & u.isActive))
+            .getSingleOrNull();
     if (owner?.pinHash == null) return false;
     return owner!.pinHash == PinHasher.hash(pin);
   }
@@ -197,10 +208,25 @@ class AppDatabase extends _$AppDatabase {
     await transaction(() async {
       // الحذف بترتيب يحترم المفاتيح الأجنبية
       final tables = <TableInfo>[
-        returnItems, returns, payments, invoiceLines, invoices,
-        grItems, goodsReceipts, poItems, purchaseOrders, supplierPayments,
-        stocktakeItems, stocktakes, priceHistory, stockMovements,
-        productBatches, stockBalances, products, suppliers, shifts,
+        returnItems,
+        returns,
+        payments,
+        invoiceLines,
+        invoices,
+        grItems,
+        goodsReceipts,
+        poItems,
+        purchaseOrders,
+        supplierPayments,
+        stocktakeItems,
+        stocktakes,
+        priceHistory,
+        stockMovements,
+        productBatches,
+        stockBalances,
+        products,
+        suppliers,
+        shifts,
         auditLog,
       ];
       for (final table in tables) {
@@ -208,9 +234,11 @@ class AppDatabase extends _$AppDatabase {
       }
       await delete(barcodeCounters).go();
       await into(barcodeCounters).insert(
-          BarcodeCountersCompanion.insert(counterKey: 'internal_product_code'));
-      await into(barcodeCounters).insert(
-          BarcodeCountersCompanion.insert(counterKey: 'invoice_barcode'));
+        BarcodeCountersCompanion.insert(counterKey: 'internal_product_code'),
+      );
+      await into(
+        barcodeCounters,
+      ).insert(BarcodeCountersCompanion.insert(counterKey: 'invoice_barcode'));
     });
   }
 

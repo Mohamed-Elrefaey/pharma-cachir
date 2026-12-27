@@ -28,8 +28,12 @@ void main() {
     setUp(() => db = AppDatabase.forTesting(NativeDatabase.memory()));
     tearDown(() => db.close());
 
-    Future<int> product(String name, ProductType type,
-        {int stock = 20, int sale = 1500}) {
+    Future<int> product(
+      String name,
+      ProductType type, {
+      int stock = 20,
+      int sale = 1500,
+    }) {
       return db.productsDao.createProduct(
         ProductsCompanion.insert(
           nameAr: name,
@@ -55,26 +59,31 @@ void main() {
       await product('بنادول', ProductType.withBarcode, stock: 20);
       await product('فيتامين', ProductType.withBarcode, stock: 5);
 
-      final before = await db.productsDao
-          .countProducts(type: ProductType.withBarcode);
+      final before = await db.productsDao.countProducts(
+        type: ProductType.withBarcode,
+      );
       expect(before, 2);
 
       final bytes = await db.excelService().export();
-      final result =
-          await db.excelService().import(bytes, nowUtc: now);
+      final result = await db.excelService().import(bytes, nowUtc: now);
 
       // كلها موجودة → تُحدّث لا تُضاف
       expect(result.updated, 2);
       expect(result.added, 0);
 
-      final after = await db.productsDao
-          .countProducts(type: ProductType.withBarcode);
+      final after = await db.productsDao.countProducts(
+        type: ProductType.withBarcode,
+      );
       expect(after, 2); // لا تكرار
     });
 
     test('الاستيراد يحدّث السعر والكمية للمنتج الموجود', () async {
-      final id =
-          await product('بنادول', ProductType.withBarcode, stock: 20, sale: 1500);
+      final id = await product(
+        'بنادول',
+        ProductType.withBarcode,
+        stock: 20,
+        sale: 1500,
+      );
       final bytes = await db.excelService().export();
 
       // نعدّل السعر في قاعدة البيانات ثم نعيد الاستيراد → يعود لقيمة الملف

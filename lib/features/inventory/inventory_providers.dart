@@ -20,11 +20,7 @@ class InventoryQuery {
   final String text;
   final int page;
 
-  InventoryQuery copyWith({
-    InventoryFilter? filter,
-    String? text,
-    int? page,
-  }) =>
+  InventoryQuery copyWith({InventoryFilter? filter, String? text, int? page}) =>
       InventoryQuery(
         filter: filter ?? this.filter,
         text: text ?? this.text,
@@ -32,14 +28,18 @@ class InventoryQuery {
       );
 }
 
-final inventoryQueryProvider =
-    StateProvider<InventoryQuery>((ref) => const InventoryQuery());
+final inventoryQueryProvider = StateProvider<InventoryQuery>(
+  (ref) => const InventoryQuery(),
+);
 
-final inventoryListProvider =
-    StreamProvider.autoDispose<List<InventoryRow>>((ref) {
+final inventoryListProvider = StreamProvider.autoDispose<List<InventoryRow>>((
+  ref,
+) {
   final query = ref.watch(inventoryQueryProvider);
   final egyptNow = ref.watch(appClockProvider).nowEgypt();
-  return ref.watch(inventoryDaoProvider).watchInventory(
+  return ref
+      .watch(inventoryDaoProvider)
+      .watchInventory(
         filter: query.filter,
         egyptNow: egyptNow,
         query: query.text,
@@ -48,13 +48,15 @@ final inventoryListProvider =
       );
 });
 
-final inventorySummaryProvider =
-    StreamProvider.autoDispose<InventorySummary>((ref) {
+final inventorySummaryProvider = StreamProvider.autoDispose<InventorySummary>((
+  ref,
+) {
   return ref.watch(inventoryDaoProvider).watchSummary();
 });
 
-final expiryBatchesProvider =
-    StreamProvider.autoDispose<List<ExpiryBatchRow>>((ref) {
+final expiryBatchesProvider = StreamProvider.autoDispose<List<ExpiryBatchRow>>((
+  ref,
+) {
   final egyptNow = ref.watch(appClockProvider).nowEgypt();
   return ref.watch(inventoryDaoProvider).watchExpiryBatches(egyptNow);
 });

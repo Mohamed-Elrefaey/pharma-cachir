@@ -30,24 +30,21 @@ class ShiftZReport {
       shift.openingCashP + salesTotalP - returnsTotalP - drawerPurchasesP;
 }
 
-@DriftAccessor(tables: [
-  Shifts,
-  Invoices,
-  Returns,
-  GoodsReceipts,
-])
+@DriftAccessor(tables: [Shifts, Invoices, Returns, GoodsReceipts])
 class ShiftsDao extends DatabaseAccessor<AppDatabase> with _$ShiftsDaoMixin {
   ShiftsDao(super.db);
 
   /// الوردية المفتوحة حاليًا إن وُجدت — تُستخدم لبوابة البيع ولكشف الانهيار
   Stream<Shift?> watchOpenShift() {
-    return (select(shifts)..where((s) => s.status.equalsValue(ShiftStatus.open)))
+    return (select(shifts)
+          ..where((s) => s.status.equalsValue(ShiftStatus.open)))
         .watchSingleOrNull();
   }
 
   Future<Shift?> currentOpenShift() {
-    return (select(shifts)..where((s) => s.status.equalsValue(ShiftStatus.open)))
-        .getSingleOrNull();
+    return (select(
+      shifts,
+    )..where((s) => s.status.equalsValue(ShiftStatus.open))).getSingleOrNull();
   }
 
   /// فتح وردية جديدة بترقيم يومي تلقائي (يبدأ من 1 كل يوم بتوقيت مصر)
@@ -68,49 +65,60 @@ class ShiftsDao extends DatabaseAccessor<AppDatabase> with _$ShiftsDaoMixin {
       final todayStartUtc = nowUtc.subtract(sinceMidnight);
 
       final countExpr = shifts.id.count();
-      final row = await (selectOnly(shifts)
-            ..addColumns([countExpr])
-            ..where(shifts.openedAt.isBiggerOrEqualValue(todayStartUtc)))
-          .getSingle();
+      final row =
+          await (selectOnly(shifts)
+                ..addColumns([countExpr])
+                ..where(shifts.openedAt.isBiggerOrEqualValue(todayStartUtc)))
+              .getSingle();
       final dailyNumber = (row.read(countExpr) ?? 0) + 1;
 
-      final id = await into(shifts).insert(ShiftsCompanion.insert(
-        dailyNumber: dailyNumber,
-        cashierName: cashierName,
-        openingCashP: openingCashP,
-        status: ShiftStatus.open,
-        openedAt: nowUtc,
-      ));
+      final id = await into(shifts).insert(
+        ShiftsCompanion.insert(
+          dailyNumber: dailyNumber,
+          cashierName: cashierName,
+          openingCashP: openingCashP,
+          status: ShiftStatus.open,
+          openedAt: nowUtc,
+        ),
+      );
       return (select(shifts)..where((s) => s.id.equals(id))).getSingle();
     });
   }
 
   /// حساب بيانات تقرير Z لوردية معيّنة
   Future<ShiftZReport> buildZReport(int shiftId) async {
-    final shift =
-        await (select(shifts)..where((s) => s.id.equals(shiftId))).getSingle();
+    final shift = await (select(
+      shifts,
+    )..where((s) => s.id.equals(shiftId))).getSingle();
 
     final salesSum = invoices.totalP.sum();
     final discountSum = invoices.discountP.sum();
     final invCount = invoices.id.count();
-    final salesRow = await (selectOnly(invoices)
-          ..addColumns([salesSum, discountSum, invCount])
-          ..where(invoices.shiftId.equals(shiftId) &
-              invoices.status.equalsValue(InvoiceStatus.completed)))
-        .getSingle();
+    final salesRow =
+        await (selectOnly(invoices)
+              ..addColumns([salesSum, discountSum, invCount])
+              ..where(
+                invoices.shiftId.equals(shiftId) &
+                    invoices.status.equalsValue(InvoiceStatus.completed),
+              ))
+            .getSingle();
 
     final returnsSum = returns.totalP.sum();
-    final returnsRow = await (selectOnly(returns)
-          ..addColumns([returnsSum])
-          ..where(returns.shiftId.equals(shiftId)))
-        .getSingle();
+    final returnsRow =
+        await (selectOnly(returns)
+              ..addColumns([returnsSum])
+              ..where(returns.shiftId.equals(shiftId)))
+            .getSingle();
 
     final drawerSum = goodsReceipts.totalCostP.sum();
-    final drawerRow = await (selectOnly(goodsReceipts)
-          ..addColumns([drawerSum])
-          ..where(goodsReceipts.shiftId.equals(shiftId) &
-              goodsReceipts.fromDrawer.equals(true)))
-        .getSingle();
+    final drawerRow =
+        await (selectOnly(goodsReceipts)
+              ..addColumns([drawerSum])
+              ..where(
+                goodsReceipts.shiftId.equals(shiftId) &
+                    goodsReceipts.fromDrawer.equals(true),
+              ))
+            .getSingle();
 
     return ShiftZReport(
       shift: shift,

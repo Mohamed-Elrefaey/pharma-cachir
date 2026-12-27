@@ -32,15 +32,18 @@ class _OpenShiftDialogState extends ConsumerState<_OpenShiftDialog> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _nameFocus.requestFocus());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _nameFocus.requestFocus(),
+    );
   }
 
   Future<void> _open() async {
     if (_name.text.trim().isEmpty || _saving) return;
     setState(() => _saving = true);
     final clock = ref.read(appClockProvider);
-    await ref.read(shiftsDaoProvider).openShift(
+    await ref
+        .read(shiftsDaoProvider)
+        .openShift(
           cashierName: _name.text.trim(),
           openingCashP: Money.parseToPiasters(_cash.text) ?? 0,
           nowUtc: clock.nowUtc(),
@@ -69,13 +72,18 @@ class _OpenShiftDialogState extends ConsumerState<_OpenShiftDialog> {
                   borderRadius: BorderRadius.circular(18),
                   boxShadow: AppColors.glow(AppColors.primary, opacity: .3),
                 ),
-                child: const Icon(Icons.play_circle_fill_rounded,
-                    color: Colors.white, size: 32),
+                child: const Icon(
+                  Icons.play_circle_fill_rounded,
+                  color: Colors.white,
+                  size: 32,
+                ),
               ),
               const SizedBox(height: 20),
               Center(
-                child: Text('فتح وردية جديدة',
-                    style: Theme.of(context).textTheme.titleLarge),
+                child: Text(
+                  'فتح وردية جديدة',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
               const SizedBox(height: 24),
               TextField(

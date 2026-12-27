@@ -39,8 +39,7 @@ class PrinterSettingsCard extends ConsumerWidget {
               children: [
                 const Icon(Icons.print_rounded, color: AppColors.primary),
                 const SizedBox(width: 10),
-                Text('الطباعة',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text('الطباعة', style: Theme.of(context).textTheme.titleMedium),
                 const Spacer(),
                 IconButton(
                   tooltip: 'تحديث القائمة',
@@ -51,13 +50,14 @@ class PrinterSettingsCard extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             printersAsync.when(
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Text('تعذّر قراءة الطابعات: $e'),
               data: (printers) {
                 if (printers.isEmpty) {
-                  return const Text('لا توجد طابعات مثبّتة على النظام',
-                      style: TextStyle(color: AppColors.textMuted));
+                  return const Text(
+                    'لا توجد طابعات مثبّتة على النظام',
+                    style: TextStyle(color: AppColors.textMuted),
+                  );
                 }
                 return Column(
                   children: [
@@ -112,9 +112,12 @@ class PrinterSettingsCard extends ConsumerWidget {
             decoration: const InputDecoration(isDense: true),
             hint: const Text('اختر طابعة'),
             items: printers
-                .map((p) => DropdownMenuItem(
+                .map(
+                  (p) => DropdownMenuItem(
                     value: p,
-                    child: Text(p, overflow: TextOverflow.ellipsis)))
+                    child: Text(p, overflow: TextOverflow.ellipsis),
+                  ),
+                )
                 .toList(),
             onChanged: (value) {
               if (value != null) {
@@ -136,19 +139,22 @@ class PrinterSettingsCard extends ConsumerWidget {
   }
 
   Future<void> _test(
-      BuildContext context, WidgetRef ref, String printer) async {
-    final outcome =
-        await ref.read(receiptPrinterProvider).printTest(printer);
+    BuildContext context,
+    WidgetRef ref,
+    String printer,
+  ) async {
+    final outcome = await ref.read(receiptPrinterProvider).printTest(printer);
     if (!context.mounted) return;
     final (msg, color) = switch (outcome) {
       PrintOutcome.printed => ('تم إرسال طباعة الاختبار ✓', AppColors.primary),
       PrintOutcome.previewOnly => (
-          'وضع المعاينة — لم تُرسل لطابعة فعلية',
-          AppColors.warning
-        ),
+        'وضع المعاينة — لم تُرسل لطابعة فعلية',
+        AppColors.warning,
+      ),
       PrintOutcome.failed => ('فشل الإرسال للطابعة', AppColors.danger),
     };
-    ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(msg), backgroundColor: color));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(msg), backgroundColor: color));
   }
 }

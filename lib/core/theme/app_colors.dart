@@ -58,12 +58,12 @@ abstract final class AppColors {
 
   /// توهج خفيف يعطي إحساس العمق حول العناصر النشطة
   static List<BoxShadow> glow(Color color, {double opacity = .35}) => [
-        BoxShadow(
-          color: color.withValues(alpha: opacity),
-          blurRadius: 24,
-          spreadRadius: -4,
-        ),
-      ];
+    BoxShadow(
+      color: color.withValues(alpha: opacity),
+      blurRadius: 24,
+      spreadRadius: -4,
+    ),
+  ];
 
   static const List<BoxShadow> cardShadow = [
     BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8)),

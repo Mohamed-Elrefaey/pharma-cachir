@@ -39,14 +39,16 @@ class PeriodReport {
   final int damageQty;
 }
 
-@DriftAccessor(tables: [
-  Invoices,
-  InvoiceLines,
-  Returns,
-  StockMovements,
-  Suppliers,
-  Products,
-])
+@DriftAccessor(
+  tables: [
+    Invoices,
+    InvoiceLines,
+    Returns,
+    StockMovements,
+    Suppliers,
+    Products,
+  ],
+)
 class ReportsDao extends DatabaseAccessor<AppDatabase> with _$ReportsDaoMixin {
   ReportsDao(super.db);
 
@@ -57,13 +59,17 @@ class ReportsDao extends DatabaseAccessor<AppDatabase> with _$ReportsDaoMixin {
     final count = invoices.id.count();
     final q = selectOnly(invoices)
       ..addColumns([total, discount, count])
-      ..where(invoices.status.equalsValue(InvoiceStatus.completed) &
-          invoices.createdAt.isBetweenValues(fromUtc, toUtc));
-    return q.watchSingle().map((row) => SalesSummary(
-          totalP: row.read(total) ?? 0,
-          discountP: row.read(discount) ?? 0,
-          count: row.read(count) ?? 0,
-        ));
+      ..where(
+        invoices.status.equalsValue(InvoiceStatus.completed) &
+            invoices.createdAt.isBetweenValues(fromUtc, toUtc),
+      );
+    return q.watchSingle().map(
+      (row) => SalesSummary(
+        totalP: row.read(total) ?? 0,
+        discountP: row.read(discount) ?? 0,
+        count: row.read(count) ?? 0,
+      ),
+    );
   }
 
   /// إجمالي الديون المستحقة على الصيدلية لكل الموردين
@@ -83,12 +89,12 @@ class ReportsDao extends DatabaseAccessor<AppDatabase> with _$ReportsDaoMixin {
   }
 
   /// فواتير الفترة الخام — تُجمّع في Dart لبناء سلسلة الرسم البياني
-  Stream<List<Invoice>> watchInvoicesInRange(
-      DateTime fromUtc, DateTime toUtc) {
-    return (select(invoices)
-          ..where((i) =>
+  Stream<List<Invoice>> watchInvoicesInRange(DateTime fromUtc, DateTime toUtc) {
+    return (select(invoices)..where(
+          (i) =>
               i.status.equalsValue(InvoiceStatus.completed) &
-              i.createdAt.isBetweenValues(fromUtc, toUtc)))
+              i.createdAt.isBetweenValues(fromUtc, toUtc),
+        ))
         .watch();
   }
 
@@ -106,26 +112,34 @@ class ReportsDao extends DatabaseAccessor<AppDatabase> with _$ReportsDaoMixin {
     final total = invoices.totalP.sum();
     final discount = invoices.discountP.sum();
     final count = invoices.id.count();
-    final salesRow = await (selectOnly(invoices)
-          ..addColumns([total, discount, count])
-          ..where(invoices.status.equalsValue(InvoiceStatus.completed) &
-              invoices.createdAt.isBetweenValues(fromUtc, toUtc)))
-        .getSingle();
+    final salesRow =
+        await (selectOnly(invoices)
+              ..addColumns([total, discount, count])
+              ..where(
+                invoices.status.equalsValue(InvoiceStatus.completed) &
+                    invoices.createdAt.isBetweenValues(fromUtc, toUtc),
+              ))
+            .getSingle();
 
     final retSum = returns.totalP.sum();
-    final retRow = await (selectOnly(returns)
-          ..addColumns([retSum])
-          ..where(returns.createdAt.isBetweenValues(fromUtc, toUtc)))
-        .getSingle();
+    final retRow =
+        await (selectOnly(returns)
+              ..addColumns([retSum])
+              ..where(returns.createdAt.isBetweenValues(fromUtc, toUtc)))
+            .getSingle();
 
     // التالف: مجموع القيم السالبة لحركات النوع damage
     final dmgSum = stockMovements.quantityChange.sum();
-    final dmgRow = await (selectOnly(stockMovements)
-          ..addColumns([dmgSum])
-          ..where(stockMovements.movementType
-                  .equalsValue(StockMovementType.damage) &
-              stockMovements.createdAt.isBetweenValues(fromUtc, toUtc)))
-        .getSingle();
+    final dmgRow =
+        await (selectOnly(stockMovements)
+              ..addColumns([dmgSum])
+              ..where(
+                stockMovements.movementType.equalsValue(
+                      StockMovementType.damage,
+                    ) &
+                    stockMovements.createdAt.isBetweenValues(fromUtc, toUtc),
+              ))
+            .getSingle();
 
     return PeriodReport(
       salesP: salesRow.read(total) ?? 0,

@@ -23,13 +23,13 @@ class WindowsReceiptPrinter implements ReceiptPrinter {
   @override
   Future<PrintOutcome> printInvoice(int invoiceId) async {
     final printer = await db.getSetting(SettingKeys.invoicePrinter);
-    final invoice = await (db.select(db.invoices)
-          ..where((i) => i.id.equals(invoiceId)))
-        .getSingleOrNull();
+    final invoice = await (db.select(
+      db.invoices,
+    )..where((i) => i.id.equals(invoiceId))).getSingleOrNull();
     if (invoice == null) return PrintOutcome.failed;
-    final lines = await (db.select(db.invoiceLines)
-          ..where((l) => l.invoiceId.equals(invoiceId)))
-        .get();
+    final lines = await (db.select(
+      db.invoiceLines,
+    )..where((l) => l.invoiceId.equals(invoiceId))).get();
 
     final content = await _buildContent(
       invoiceTitle: 'فاتورة #${invoice.shiftSerial}',
@@ -38,12 +38,14 @@ class WindowsReceiptPrinter implements ReceiptPrinter {
       cashierName: invoice.cashierName,
       prescription: invoice.prescriptionNumber,
       lines: lines
-          .map((l) => ReceiptLine(
-                name: l.productName,
-                quantity: l.quantity,
-                unitPriceText: Money.formatBare(l.unitPriceP),
-                totalText: Money.formatBare(l.totalP),
-              ))
+          .map(
+            (l) => ReceiptLine(
+              name: l.productName,
+              quantity: l.quantity,
+              unitPriceText: Money.formatBare(l.unitPriceP),
+              totalText: Money.formatBare(l.totalP),
+            ),
+          )
           .toList(),
       subtotalP: invoice.subtotalP,
       discountP: invoice.discountP,
@@ -56,13 +58,13 @@ class WindowsReceiptPrinter implements ReceiptPrinter {
   @override
   Future<PrintOutcome> printReturn(int returnId) async {
     final printer = await db.getSetting(SettingKeys.invoicePrinter);
-    final ret = await (db.select(db.returns)
-          ..where((r) => r.id.equals(returnId)))
-        .getSingleOrNull();
+    final ret = await (db.select(
+      db.returns,
+    )..where((r) => r.id.equals(returnId))).getSingleOrNull();
     if (ret == null) return PrintOutcome.failed;
-    final items = await (db.select(db.returnItems)
-          ..where((r) => r.returnId.equals(returnId)))
-        .get();
+    final items = await (db.select(
+      db.returnItems,
+    )..where((r) => r.returnId.equals(returnId))).get();
 
     final content = await _buildContent(
       invoiceTitle: 'مرتجع فاتورة',
@@ -71,12 +73,14 @@ class WindowsReceiptPrinter implements ReceiptPrinter {
       cashierName: ret.cashierName,
       prescription: null,
       lines: items
-          .map((l) => ReceiptLine(
-                name: l.productName,
-                quantity: l.quantity,
-                unitPriceText: Money.formatBare(l.unitPriceP),
-                totalText: Money.formatBare(l.totalP),
-              ))
+          .map(
+            (l) => ReceiptLine(
+              name: l.productName,
+              quantity: l.quantity,
+              unitPriceText: Money.formatBare(l.unitPriceP),
+              totalText: Money.formatBare(l.totalP),
+            ),
+          )
           .toList(),
       subtotalP: ret.totalP,
       discountP: 0,
@@ -106,10 +110,11 @@ class WindowsReceiptPrinter implements ReceiptPrinter {
       prescription: null,
       lines: [
         ReceiptLine(
-            name: 'صنف تجريبي',
-            quantity: 1,
-            unitPriceText: '10.00',
-            totalText: '10.00'),
+          name: 'صنف تجريبي',
+          quantity: 1,
+          unitPriceText: '10.00',
+          totalText: '10.00',
+        ),
       ],
       subtotalP: 1000,
       discountP: 0,
@@ -121,8 +126,11 @@ class WindowsReceiptPrinter implements ReceiptPrinter {
 
   // -------------------------------------------------------------------------
 
-  Future<PrintOutcome> _renderAndSend(String? printer, ReceiptContent content,
-      {bool kickDrawer = false}) async {
+  Future<PrintOutcome> _renderAndSend(
+    String? printer,
+    ReceiptContent content, {
+    bool kickDrawer = false,
+  }) async {
     final bmp = await ReceiptRenderer.render(content);
     if (printer == null || printer.isEmpty || !Platform.isWindows) {
       return PrintOutcome.previewOnly;
@@ -147,8 +155,7 @@ class WindowsReceiptPrinter implements ReceiptPrinter {
     final logo = await _loadLogo();
     return ReceiptContent(
       logo: logo,
-      pharmacyName:
-          await db.getSetting(SettingKeys.pharmacyName) ?? 'صيدلية',
+      pharmacyName: await db.getSetting(SettingKeys.pharmacyName) ?? 'صيدلية',
       address: await db.getSetting(SettingKeys.pharmacyAddress) ?? '',
       phone: await db.getSetting(SettingKeys.pharmacyPhone) ?? '',
       commercialRegister:
@@ -191,11 +198,11 @@ class WindowsReceiptPrinter implements ReceiptPrinter {
   }
 
   ReceiptLine _zLine(String label, int valueP) => ReceiptLine(
-        name: label,
-        quantity: 1,
-        unitPriceText: '',
-        totalText: Money.formatBare(valueP),
-      );
+    name: label,
+    quantity: 1,
+    unitPriceText: '',
+    totalText: Money.formatBare(valueP),
+  );
 
   String _formatDate(DateTime utc) {
     final egypt = EgyptTime.fromUtc(utc.isUtc ? utc : utc.toUtc());

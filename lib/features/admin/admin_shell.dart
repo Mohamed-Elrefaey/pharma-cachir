@@ -109,21 +109,27 @@ class _AdminShellState extends ConsumerState<AdminShell> {
                     gradient: AppColors.heroGradient,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.local_pharmacy_rounded,
-                      color: Colors.white, size: 22),
+                  child: const Icon(
+                    Icons.local_pharmacy_rounded,
+                    color: Colors.white,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('PharmaPOS',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontSize: 15)),
-                      Text('لوحة الإدارة',
-                          style: Theme.of(context).textTheme.labelSmall),
+                      Text(
+                        'PharmaPOS',
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleMedium?.copyWith(fontSize: 15),
+                      ),
+                      Text(
+                        'لوحة الإدارة',
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
                     ],
                   ),
                 ),
@@ -187,18 +193,20 @@ class _AdminShellState extends ConsumerState<AdminShell> {
               borderRadius: BorderRadius.circular(28),
               border: Border.all(color: AppColors.border),
             ),
-            child:
-                Icon(_section.icon, size: 40, color: AppColors.textMuted),
+            child: Icon(_section.icon, size: 40, color: AppColors.textMuted),
           ),
           const SizedBox(height: 24),
-          Text(_section.label,
-              style: Theme.of(context).textTheme.headlineMedium),
+          Text(
+            _section.label,
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
           const SizedBox(height: 8),
-          Text('هذه الوحدة قيد التنفيذ في المراحل القادمة',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: AppColors.textSecondary)),
+          Text(
+            'هذه الوحدة قيد التنفيذ في المراحل القادمة',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+          ),
         ],
       ),
     );
@@ -236,25 +244,25 @@ class _RailItem extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                Icon(section.icon,
-                    size: 20,
-                    color:
-                        selected ? AppColors.primary : AppColors.textMuted),
+                Icon(
+                  section.icon,
+                  size: 20,
+                  color: selected ? AppColors.primary : AppColors.textMuted,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                  section.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight:
-                        selected ? FontWeight.w600 : FontWeight.w400,
-                    color: selected
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
+                    section.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
                   ),
-                ),
                 ),
               ],
             ),

@@ -66,9 +66,9 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
   }
 
   int get _totalReturn => _lines.fold(0, (s, l) {
-        final q = _returnQty[l.id] ?? 0;
-        return s + q * l.unitPriceP;
-      });
+    final q = _returnQty[l.id] ?? 0;
+    return s + q * l.unitPriceP;
+  });
 
   Future<void> _submit() async {
     if (_invoice == null || _saving) return;
@@ -80,7 +80,9 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
 
     setState(() => _saving = true);
     final clock = ref.read(appClockProvider);
-    await ref.read(salesDaoProvider).createReturn(
+    await ref
+        .read(salesDaoProvider)
+        .createReturn(
           invoiceId: _invoice!.id,
           shiftId: widget.shift.id,
           cashierName: widget.shift.cashierName,
@@ -89,10 +91,12 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
         );
     if (mounted) {
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('تم إرجاع ${Money.format(_totalReturn)}'),
-        backgroundColor: AppColors.primaryFill,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('تم إرجاع ${Money.format(_totalReturn)}'),
+          backgroundColor: AppColors.primaryFill,
+        ),
+      );
     }
   }
 
@@ -108,11 +112,15 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
               padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
-                  const Icon(Icons.assignment_return_rounded,
-                      color: AppColors.primary),
+                  const Icon(
+                    Icons.assignment_return_rounded,
+                    color: AppColors.primary,
+                  ),
                   const SizedBox(width: 10),
-                  Text('مرتجع فاتورة',
-                      style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    'مرتجع فاتورة',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                   const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
@@ -148,8 +156,10 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(_error!,
-                    style: const TextStyle(color: AppColors.dangerText)),
+                child: Text(
+                  _error!,
+                  style: const TextStyle(color: AppColors.dangerText),
+                ),
               ),
             Flexible(
               child: _invoice == null
@@ -158,9 +168,9 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
                       padding: const EdgeInsets.all(20),
                       children: [
                         Text(
-                            'فاتورة #${_invoice!.shiftSerial} — ${Money.format(_invoice!.totalP)}',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w600)),
+                          'فاتورة #${_invoice!.shiftSerial} — ${Money.format(_invoice!.totalP)}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
                         const SizedBox(height: 12),
                         ..._lines.map(_lineRow),
                       ],
@@ -171,13 +181,16 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
               padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
-                  Text('إجمالي المرتجع: ${Money.format(_totalReturn)}',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 16)),
+                  Text(
+                    'إجمالي المرتجع: ${Money.format(_totalReturn)}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
                   const Spacer(),
                   ElevatedButton.icon(
-                    onPressed:
-                        (_totalReturn > 0 && !_saving) ? _submit : null,
+                    onPressed: (_totalReturn > 0 && !_saving) ? _submit : null,
                     icon: const Icon(Icons.check_rounded, size: 18),
                     label: const Text('تأكيد المرتجع'),
                   ),
@@ -200,11 +213,17 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l.productName,
-                    style: const TextStyle(fontWeight: FontWeight.w500)),
-                Text('مباع: ${l.quantity} × ${Money.format(l.unitPriceP)}',
-                    style: const TextStyle(
-                        fontSize: 12, color: AppColors.textMuted)),
+                Text(
+                  l.productName,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+                Text(
+                  'مباع: ${l.quantity} × ${Money.format(l.unitPriceP)}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                  ),
+                ),
               ],
             ),
           ),
@@ -231,8 +250,10 @@ class _ReturnDialogState extends ConsumerState<_ReturnDialog> {
                 ? () => setState(() => _returnQty[l.id] = selected - 1)
                 : null,
           ),
-          Text('$selected',
-              style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(
+            '$selected',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           IconButton(
             iconSize: 16,
             icon: const Icon(Icons.add_rounded),

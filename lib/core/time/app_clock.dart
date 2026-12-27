@@ -32,7 +32,9 @@ class AppClock {
     final delta = desiredEgyptTime.difference(currentEgypt);
     _offset = _offset + delta;
     await _db.setSetting(
-        SettingKeys.clockOffsetMs, _offset.inMilliseconds.toString());
+      SettingKeys.clockOffsetMs,
+      _offset.inMilliseconds.toString(),
+    );
   }
 
   Future<void> resetToDeviceTime() async {

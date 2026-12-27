@@ -73,16 +73,22 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
     final p = widget.existing;
     _nameAr = TextEditingController(text: p?.nameAr ?? '');
     _nameEn = TextEditingController(text: p?.nameEn ?? '');
-    _barcode =
-        TextEditingController(text: p?.barcode ?? widget.lockedBarcode ?? '');
+    _barcode = TextEditingController(
+      text: p?.barcode ?? widget.lockedBarcode ?? '',
+    );
     _costPrice = TextEditingController(
-        text: p == null ? '' : Money.formatBare(p.costPriceP));
+      text: p == null ? '' : Money.formatBare(p.costPriceP),
+    );
     _salePrice = TextEditingController(
-        text: p == null ? '' : Money.formatBare(p.salePriceP));
+      text: p == null ? '' : Money.formatBare(p.salePriceP),
+    );
     _manufacturer = TextEditingController(text: p?.manufacturer ?? '');
-    _lowStock = TextEditingController(text: (p?.lowStockThreshold ?? 10).toString());
-    _piecesPerCarton =
-        TextEditingController(text: p?.piecesPerCarton?.toString() ?? '');
+    _lowStock = TextEditingController(
+      text: (p?.lowStockThreshold ?? 10).toString(),
+    );
+    _piecesPerCarton = TextEditingController(
+      text: p?.piecesPerCarton?.toString() ?? '',
+    );
     _initialQty = TextEditingController();
     _category = p?.category;
 
@@ -112,14 +118,18 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
         await (db.update(db.products)..where((p) => p.id.equals(id))).write(
           ProductsCompanion(
             nameAr: Value(_nameAr.text.trim()),
-            nameEn: Value(_nameEn.text.trim().isEmpty
-                ? const Value.absent().value
-                : _nameEn.text.trim()),
+            nameEn: Value(
+              _nameEn.text.trim().isEmpty
+                  ? const Value.absent().value
+                  : _nameEn.text.trim(),
+            ),
             costPriceP: Value(costP),
             category: Value(_category),
-            manufacturer: Value(_manufacturer.text.trim().isEmpty
-                ? null
-                : _manufacturer.text.trim()),
+            manufacturer: Value(
+              _manufacturer.text.trim().isEmpty
+                  ? null
+                  : _manufacturer.text.trim(),
+            ),
             lowStockThreshold: Value(int.tryParse(_lowStock.text) ?? 10),
             piecesPerCarton: Value(int.tryParse(_piecesPerCarton.text)),
             updatedAt: Value(now),
@@ -137,15 +147,18 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
           ProductsCompanion.insert(
             nameAr: _nameAr.text.trim(),
             nameEn: Value(
-                _nameEn.text.trim().isEmpty ? null : _nameEn.text.trim()),
+              _nameEn.text.trim().isEmpty ? null : _nameEn.text.trim(),
+            ),
             barcode: barcode,
             productType: widget.type,
             costPriceP: Value(costP),
             salePriceP: saleP,
             category: Value(_category),
-            manufacturer: Value(_manufacturer.text.trim().isEmpty
-                ? null
-                : _manufacturer.text.trim()),
+            manufacturer: Value(
+              _manufacturer.text.trim().isEmpty
+                  ? null
+                  : _manufacturer.text.trim(),
+            ),
             lowStockThreshold: Value(int.tryParse(_lowStock.text) ?? 10),
             piecesPerCarton: Value(int.tryParse(_piecesPerCarton.text)),
             createdAt: now,
@@ -161,9 +174,9 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذّر الحفظ: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('تعذّر الحفظ: $e')));
     }
   }
 
@@ -206,12 +219,13 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
                               controller: _barcode,
                               label: _isBarcodeType ? 'الباركود *' : 'الكود',
                               readOnly:
-                                  !_isBarcodeType || widget.lockedBarcode != null,
+                                  !_isBarcodeType ||
+                                  widget.lockedBarcode != null,
                               hint: _isBarcodeType ? null : 'يُولّد تلقائيًا',
                               validator: _isBarcodeType
                                   ? (v) => (v == null || v.trim().isEmpty)
-                                      ? 'الباركود إلزامي'
-                                      : null
+                                        ? 'الباركود إلزامي'
+                                        : null
                                   : null,
                             ),
                           ),
@@ -229,8 +243,8 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
                               keyboardType: TextInputType.number,
                               validator: (v) =>
                                   Money.parseToPiasters(v ?? '') == null
-                                      ? 'سعر غير صالح'
-                                      : null,
+                                  ? 'سعر غير صالح'
+                                  : null,
                             ),
                           ),
                           const SizedBox(width: 16),
@@ -248,8 +262,9 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
                         children: [
                           Expanded(
                             child: _field(
-                                controller: _manufacturer,
-                                label: 'الشركة المصنّعة'),
+                              controller: _manufacturer,
+                              label: 'الشركة المصنّعة',
+                            ),
                           ),
                           const SizedBox(width: 16),
                           Expanded(
@@ -312,19 +327,24 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
               gradient: AppColors.primaryGradient,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(_isEdit ? Icons.edit_rounded : Icons.add_rounded,
-                color: AppColors.onPrimary),
+            child: Icon(
+              _isEdit ? Icons.edit_rounded : Icons.add_rounded,
+              color: AppColors.onPrimary,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_isEdit ? 'تعديل منتج' : 'إضافة منتج جديد',
-                    style: Theme.of(context).textTheme.titleLarge),
                 Text(
-                    _isBarcodeType ? 'منتج بباركود' : 'منتج بدون باركود',
-                    style: Theme.of(context).textTheme.labelSmall),
+                  _isEdit ? 'تعديل منتج' : 'إضافة منتج جديد',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Text(
+                  _isBarcodeType ? 'منتج بباركود' : 'منتج بدون باركود',
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
               ],
             ),
           ),
@@ -354,7 +374,8 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2))
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Icon(Icons.check_rounded, size: 18),
             label: Text(_isEdit ? 'حفظ التعديلات' : 'حفظ وإضافة'),
           ),
@@ -389,7 +410,8 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
       optionsBuilder: (value) {
         if (value.text.isEmpty) return categories;
         return categories.where(
-            (c) => c.toLowerCase().contains(value.text.toLowerCase()));
+          (c) => c.toLowerCase().contains(value.text.toLowerCase()),
+        );
       },
       onSelected: (v) => _category = v,
       fieldViewBuilder: (context, controller, focusNode, onSubmit) {
@@ -426,9 +448,10 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
               ? 'بدون تاريخ'
               : '${_initialExpiry!.year}/${_initialExpiry!.month.toString().padLeft(2, '0')}/${_initialExpiry!.day.toString().padLeft(2, '0')}',
           style: TextStyle(
-              color: _initialExpiry == null
-                  ? AppColors.textMuted
-                  : AppColors.textPrimary),
+            color: _initialExpiry == null
+                ? AppColors.textMuted
+                : AppColors.textPrimary,
+          ),
         ),
       ),
     );

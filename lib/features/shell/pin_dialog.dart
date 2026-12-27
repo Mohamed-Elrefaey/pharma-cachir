@@ -62,20 +62,26 @@ class _PinDialogState extends ConsumerState<_PinDialog> {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: AppColors.glow(AppColors.primary),
               ),
-              child: const Icon(Icons.lock_outline_rounded,
-                  color: AppColors.onPrimary, size: 32),
+              child: const Icon(
+                Icons.lock_outline_rounded,
+                color: AppColors.onPrimary,
+                size: 32,
+              ),
             ),
             const SizedBox(height: 20),
-            Text('لوحة الإدارة',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'لوحة الإدارة',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 6),
-            Text('أدخل الرقم السري للمدير',
-                textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: AppColors.textSecondary)),
+            Text(
+              'أدخل الرقم السري للمدير',
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+            ),
             const SizedBox(height: 24),
             TextField(
               controller: _controller,

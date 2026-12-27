@@ -49,7 +49,11 @@ abstract final class EscPos {
   }
 
   /// بناء مهمة طباعة كاملة: تهيئة → الصورة → تغذية → قطع.
-  static Uint8List buildJob(MonoBitmap bmp, {bool cut = true, bool kickDrawer = false}) {
+  static Uint8List buildJob(
+    MonoBitmap bmp, {
+    bool cut = true,
+    bool kickDrawer = false,
+  }) {
     final builder = BytesBuilder()..add(init);
     if (kickDrawer) builder.add(openDrawer);
     builder

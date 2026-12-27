@@ -24,7 +24,8 @@ Future<bool> showConfirmDialog(
           style: destructive
               ? ElevatedButton.styleFrom(
                   backgroundColor: AppColors.dangerFill,
-                  foregroundColor: Colors.white)
+                  foregroundColor: Colors.white,
+                )
               : null,
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(confirmLabel),

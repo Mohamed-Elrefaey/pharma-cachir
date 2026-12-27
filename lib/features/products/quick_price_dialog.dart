@@ -32,12 +32,15 @@ class _QuickPriceDialogState extends ConsumerState<_QuickPriceDialog> {
   @override
   void initState() {
     super.initState();
-    _controller =
-        TextEditingController(text: Money.formatBare(widget.product.salePriceP));
+    _controller = TextEditingController(
+      text: Money.formatBare(widget.product.salePriceP),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _focus.requestFocus();
       _controller.selection = TextSelection(
-          baseOffset: 0, extentOffset: _controller.text.length);
+        baseOffset: 0,
+        extentOffset: _controller.text.length,
+      );
     });
   }
 
@@ -58,9 +61,14 @@ class _QuickPriceDialogState extends ConsumerState<_QuickPriceDialog> {
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.product.nameAr,
-              style: Theme.of(context).textTheme.titleMedium),
-          Text('تعديل سعر البيع', style: Theme.of(context).textTheme.labelSmall),
+          Text(
+            widget.product.nameAr,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          Text(
+            'تعديل سعر البيع',
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
         ],
       ),
       content: SizedBox(

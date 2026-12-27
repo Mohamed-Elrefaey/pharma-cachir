@@ -27,7 +27,13 @@ abstract final class Money {
     final buf = StringBuffer();
     for (final ch in s.split('')) {
       final idx = eastern.indexOf(ch);
-      buf.write(idx >= 0 ? idx.toString() : ch == '٫' ? '.' : ch);
+      buf.write(
+        idx >= 0
+            ? idx.toString()
+            : ch == '٫'
+            ? '.'
+            : ch,
+      );
     }
     return buf.toString();
   }

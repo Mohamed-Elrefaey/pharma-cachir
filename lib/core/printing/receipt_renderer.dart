@@ -93,38 +93,65 @@ abstract final class ReceiptRenderer {
 
     final picture = recorder.endRecording();
     final image = await picture.toImage(w, height);
-    final byteData =
-        await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     picture.dispose();
     image.dispose();
 
     return MonoBitmap.fromRgba(
-        byteData!.buffer.asUint8List(), w, height, threshold: 160);
+      byteData!.buffer.asUint8List(),
+      w,
+      height,
+      threshold: 160,
+    );
   }
 
   static List<_Block> _buildBlocks(ReceiptContent c) {
     final blocks = <_Block>[];
 
     if (c.logo != null) blocks.add(_ImageBlock(c.logo!, maxHeight: 120));
-    blocks.add(_TextBlock(c.pharmacyName,
-        size: 30, weight: FontWeight.w700, align: TextAlign.center));
+    blocks.add(
+      _TextBlock(
+        c.pharmacyName,
+        size: 30,
+        weight: FontWeight.w700,
+        align: TextAlign.center,
+      ),
+    );
     if (c.address.isNotEmpty) {
       blocks.add(_TextBlock(c.address, size: 20, align: TextAlign.center));
     }
     if (c.phone.isNotEmpty) {
-      blocks.add(_TextBlock('هاتف: ${c.phone}',
-          size: 20, align: TextAlign.center));
+      blocks.add(
+        _TextBlock('هاتف: ${c.phone}', size: 20, align: TextAlign.center),
+      );
     }
     blocks.add(_GapBlock(6));
     blocks.add(_DashBlock());
-    blocks.add(_TextBlock(c.invoiceTitle,
-        size: 22, weight: FontWeight.w600, align: TextAlign.center));
+    blocks.add(
+      _TextBlock(
+        c.invoiceTitle,
+        size: 22,
+        weight: FontWeight.w600,
+        align: TextAlign.center,
+      ),
+    );
     blocks.add(_TextBlock(c.dateText, size: 18, align: TextAlign.center));
-    blocks.add(_TextBlock('الكاشير: ${c.cashierName}',
-        size: 18, align: TextAlign.center));
+    blocks.add(
+      _TextBlock(
+        'الكاشير: ${c.cashierName}',
+        size: 18,
+        align: TextAlign.center,
+      ),
+    );
     if (c.prescriptionNumber != null) {
-      blocks.add(_TextBlock('رقم الروشتة: ${c.prescriptionNumber}',
-          size: 20, weight: FontWeight.w600, align: TextAlign.center));
+      blocks.add(
+        _TextBlock(
+          'رقم الروشتة: ${c.prescriptionNumber}',
+          size: 20,
+          weight: FontWeight.w600,
+          align: TextAlign.center,
+        ),
+      );
     }
     blocks.add(_DashBlock());
 
@@ -137,13 +164,24 @@ abstract final class ReceiptRenderer {
     if (c.discountText != null) {
       blocks.add(_TotalRowBlock('الخصم', c.discountText!, size: 20));
     }
-    blocks.add(_TotalRowBlock('الإجمالي', c.totalText,
-        size: 28, weight: FontWeight.w700));
+    blocks.add(
+      _TotalRowBlock(
+        'الإجمالي',
+        c.totalText,
+        size: 28,
+        weight: FontWeight.w700,
+      ),
+    );
     blocks.add(_GapBlock(8));
     blocks.add(_BarcodeBlock(c.invoiceBarcode));
     if (c.commercialRegister.isNotEmpty) {
-      blocks.add(_TextBlock('سجل تجاري: ${c.commercialRegister}',
-          size: 16, align: TextAlign.center));
+      blocks.add(
+        _TextBlock(
+          'سجل تجاري: ${c.commercialRegister}',
+          size: 16,
+          align: TextAlign.center,
+        ),
+      );
     }
     if (c.footerNote != null) {
       blocks.add(_GapBlock(6));
@@ -152,18 +190,21 @@ abstract final class ReceiptRenderer {
     return blocks;
   }
 
-  static TextPainter _painter(String text,
-      {required double size,
-      FontWeight weight = FontWeight.w400,
-      TextAlign align = TextAlign.right}) {
+  static TextPainter _painter(
+    String text, {
+    required double size,
+    FontWeight weight = FontWeight.w400,
+    TextAlign align = TextAlign.right,
+  }) {
     return TextPainter(
       text: TextSpan(
         text: text,
         style: TextStyle(
-            color: Colors.black,
-            fontSize: size,
-            fontWeight: weight,
-            fontFamily: _font),
+          color: Colors.black,
+          fontSize: size,
+          fontWeight: weight,
+          fontFamily: _font,
+        ),
       ),
       textDirection: TextDirection.rtl,
       textAlign: align,
@@ -190,10 +231,12 @@ class _GapBlock extends _Block {
 }
 
 class _TextBlock extends _Block {
-  _TextBlock(this.text,
-      {required this.size,
-      this.weight = FontWeight.w400,
-      this.align = TextAlign.right});
+  _TextBlock(
+    this.text, {
+    required this.size,
+    this.weight = FontWeight.w400,
+    this.align = TextAlign.right,
+  });
 
   final String text;
   final double size;
@@ -202,18 +245,24 @@ class _TextBlock extends _Block {
 
   @override
   double measure(double width) {
-    final tp = ReceiptRenderer._painter(text,
-        size: size, weight: weight, align: align)
-      ..layout(maxWidth: width);
+    final tp = ReceiptRenderer._painter(
+      text,
+      size: size,
+      weight: weight,
+      align: align,
+    )..layout(maxWidth: width);
     return tp.height + 4;
   }
 
   @override
   double paint(Canvas canvas, double y, double fullWidth) {
     final width = fullWidth - ReceiptRenderer._pad * 2;
-    final tp = ReceiptRenderer._painter(text,
-        size: size, weight: weight, align: align)
-      ..layout(maxWidth: width);
+    final tp = ReceiptRenderer._painter(
+      text,
+      size: size,
+      weight: weight,
+      align: align,
+    )..layout(maxWidth: width);
     tp.paint(canvas, Offset(ReceiptRenderer._pad, y));
     return y + tp.height + 4;
   }
@@ -254,23 +303,31 @@ class _LineItemBlock extends _Block {
   @override
   double paint(Canvas canvas, double y, double fullWidth) {
     final width = fullWidth - ReceiptRenderer._pad * 2;
-    final nameTp = ReceiptRenderer._painter(line.name,
-        size: 20, weight: FontWeight.w600, align: TextAlign.right)
-      ..layout(maxWidth: width);
+    final nameTp = ReceiptRenderer._painter(
+      line.name,
+      size: 20,
+      weight: FontWeight.w600,
+      align: TextAlign.right,
+    )..layout(maxWidth: width);
     nameTp.paint(canvas, Offset(ReceiptRenderer._pad, y));
     final ny = y + nameTp.height + 2;
 
     // سطر التفاصيل: الكمية × سعر الوحدة (يمين) ... الإجمالي (يسار)
     final detail = ReceiptRenderer._painter(
-        '${line.quantity} × ${line.unitPriceText}',
-        size: 18)
-      ..layout(maxWidth: width);
-    detail.paint(canvas,
-        Offset(fullWidth - ReceiptRenderer._pad - detail.width, ny));
+      '${line.quantity} × ${line.unitPriceText}',
+      size: 18,
+    )..layout(maxWidth: width);
+    detail.paint(
+      canvas,
+      Offset(fullWidth - ReceiptRenderer._pad - detail.width, ny),
+    );
 
-    final total = ReceiptRenderer._painter(line.totalText,
-        size: 18, weight: FontWeight.w600, align: TextAlign.left)
-      ..layout(maxWidth: width);
+    final total = ReceiptRenderer._painter(
+      line.totalText,
+      size: 18,
+      weight: FontWeight.w600,
+      align: TextAlign.left,
+    )..layout(maxWidth: width);
     total.paint(canvas, Offset(ReceiptRenderer._pad, ny));
 
     return ny + detail.height + 6;
@@ -278,8 +335,12 @@ class _LineItemBlock extends _Block {
 }
 
 class _TotalRowBlock extends _Block {
-  _TotalRowBlock(this.label, this.value,
-      {required this.size, this.weight = FontWeight.w400});
+  _TotalRowBlock(
+    this.label,
+    this.value, {
+    required this.size,
+    this.weight = FontWeight.w400,
+  });
 
   final String label;
   final String value;
@@ -296,15 +357,19 @@ class _TotalRowBlock extends _Block {
   @override
   double paint(Canvas canvas, double y, double fullWidth) {
     final width = fullWidth - ReceiptRenderer._pad * 2;
-    final labelTp =
-        ReceiptRenderer._painter(label, size: size, weight: weight)
-          ..layout(maxWidth: width);
-    labelTp.paint(
-        canvas, Offset(fullWidth - ReceiptRenderer._pad - labelTp.width, y));
-
-    final valueTp = ReceiptRenderer._painter(value,
-        size: size, weight: weight, align: TextAlign.left)
+    final labelTp = ReceiptRenderer._painter(label, size: size, weight: weight)
       ..layout(maxWidth: width);
+    labelTp.paint(
+      canvas,
+      Offset(fullWidth - ReceiptRenderer._pad - labelTp.width, y),
+    );
+
+    final valueTp = ReceiptRenderer._painter(
+      value,
+      size: size,
+      weight: weight,
+      align: TextAlign.left,
+    )..layout(maxWidth: width);
     valueTp.paint(canvas, Offset(ReceiptRenderer._pad, y));
     return y + labelTp.height + 6;
   }
@@ -316,7 +381,7 @@ class _ImageBlock extends _Block {
   final double maxHeight;
 
   double get _scale {
-    final maxW = kReceiptWidth - ReceiptRenderer._pad * 2;
+    const maxW = kReceiptWidth - ReceiptRenderer._pad * 2;
     final byW = maxW / image.width;
     final byH = maxHeight / image.height;
     return byW < byH ? byW : byH;
@@ -354,22 +419,28 @@ class _BarcodeBlock extends _Block {
     final bc = Barcode.code128();
     final width = fullWidth - ReceiptRenderer._pad * 2;
     final paint = Paint()..color = Colors.black;
-    for (final elem in bc.make(data,
-        width: width, height: _height, drawText: false)) {
+    for (final elem in bc.make(
+      data,
+      width: width,
+      height: _height,
+      drawText: false,
+    )) {
       if (elem is BarcodeBar && elem.black) {
         canvas.drawRect(
           Rect.fromLTWH(
-              ReceiptRenderer._pad + elem.left, y, elem.width, elem.height),
+            ReceiptRenderer._pad + elem.left,
+            y,
+            elem.width,
+            elem.height,
+          ),
           paint,
         );
       }
     }
     // رقم الباركود أسفله
-    final tp = ReceiptRenderer._painter(data,
-        size: 16, align: TextAlign.center)
+    final tp = ReceiptRenderer._painter(data, size: 16, align: TextAlign.center)
       ..layout(maxWidth: width);
-    tp.paint(canvas,
-        Offset((fullWidth - tp.width) / 2, y + _height + 2));
+    tp.paint(canvas, Offset((fullWidth - tp.width) / 2, y + _height + 2));
     return y + _height + 24;
   }
 }

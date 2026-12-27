@@ -12,8 +12,7 @@ void main() {
   setUp(() => db = AppDatabase.forTesting(NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  Future<int> product(String name,
-      {int stock = 100, int price = 1000}) {
+  Future<int> product(String name, {int stock = 100, int price = 1000}) {
     return db.productsDao.createProduct(
       ProductsCompanion.insert(
         nameAr: name,
@@ -39,22 +38,29 @@ void main() {
   }
 
   Future<int> stockOf(int id) async {
-    final b = await (db.select(db.stockBalances)
-          ..where((s) => s.productId.equals(id)))
-        .getSingle();
+    final b = await (db.select(
+      db.stockBalances,
+    )..where((s) => s.productId.equals(id))).getSingle();
     return b.quantity;
   }
 
   test('الترقيم اليومي للورديات يبدأ من 1 ويتصاعد', () async {
     final s1 = await db.shiftsDao.openShift(
-        cashierName: 'أ', openingCashP: 0, nowUtc: nowUtc, egyptNow: egyptNow);
-    await db.shiftsDao
-        .closeShift(shiftId: s1.id, nowUtc: nowUtc.add(const Duration(hours: 1)));
+      cashierName: 'أ',
+      openingCashP: 0,
+      nowUtc: nowUtc,
+      egyptNow: egyptNow,
+    );
+    await db.shiftsDao.closeShift(
+      shiftId: s1.id,
+      nowUtc: nowUtc.add(const Duration(hours: 1)),
+    );
     final s2 = await db.shiftsDao.openShift(
-        cashierName: 'ب',
-        openingCashP: 0,
-        nowUtc: nowUtc.add(const Duration(hours: 2)),
-        egyptNow: egyptNow.add(const Duration(hours: 2)));
+      cashierName: 'ب',
+      openingCashP: 0,
+      nowUtc: nowUtc.add(const Duration(hours: 2)),
+      egyptNow: egyptNow.add(const Duration(hours: 2)),
+    );
     expect(s1.dailyNumber, 1);
     expect(s2.dailyNumber, 2);
   });
@@ -68,7 +74,11 @@ void main() {
       cashierName: 'أحمد',
       lines: [
         SaleLineInput(
-            productId: p, productName: 'دواء', unitPriceP: 1500, quantity: 3),
+          productId: p,
+          productName: 'دواء',
+          unitPriceP: 1500,
+          quantity: 3,
+        ),
       ],
       nowUtc: nowUtc,
     );
@@ -77,7 +87,11 @@ void main() {
       cashierName: 'أحمد',
       lines: [
         SaleLineInput(
-            productId: p, productName: 'دواء', unitPriceP: 1500, quantity: 2),
+          productId: p,
+          productName: 'دواء',
+          unitPriceP: 1500,
+          quantity: 2,
+        ),
       ],
       nowUtc: nowUtc,
     );
@@ -91,9 +105,9 @@ void main() {
     expect(inv1.barcode == inv2.barcode, isFalse);
 
     // دفعة نقدية مسجّلة
-    final pay = await (db.select(db.payments)
-          ..where((x) => x.invoiceId.equals(inv1.id)))
-        .getSingle();
+    final pay = await (db.select(
+      db.payments,
+    )..where((x) => x.invoiceId.equals(inv1.id))).getSingle();
     expect(pay.amountP, 4500);
   });
 
@@ -105,7 +119,11 @@ void main() {
       cashierName: 'أحمد',
       lines: [
         SaleLineInput(
-            productId: p, productName: 'دواء', unitPriceP: 1000, quantity: 5),
+          productId: p,
+          productName: 'دواء',
+          unitPriceP: 1000,
+          quantity: 5,
+        ),
       ],
       discountP: 700,
       nowUtc: nowUtc,
@@ -123,7 +141,11 @@ void main() {
       cashierName: 'أحمد',
       lines: [
         SaleLineInput(
-            productId: p, productName: 'نادر', unitPriceP: 1000, quantity: 5),
+          productId: p,
+          productName: 'نادر',
+          unitPriceP: 1000,
+          quantity: 5,
+        ),
       ],
       nowUtc: nowUtc,
     );
@@ -138,7 +160,11 @@ void main() {
       cashierName: 'أحمد',
       lines: [
         SaleLineInput(
-            productId: p, productName: 'دواء', unitPriceP: 1000, quantity: 1),
+          productId: p,
+          productName: 'دواء',
+          unitPriceP: 1000,
+          quantity: 1,
+        ),
       ],
       prescriptionNumber: 'RX-555',
       nowUtc: nowUtc,
@@ -157,7 +183,11 @@ void main() {
       cashierName: 'أحمد',
       lines: [
         SaleLineInput(
-            productId: p, productName: 'دواء', unitPriceP: 1000, quantity: 4),
+          productId: p,
+          productName: 'دواء',
+          unitPriceP: 1000,
+          quantity: 4,
+        ),
       ],
       nowUtc: nowUtc,
     );
@@ -180,7 +210,11 @@ void main() {
       cashierName: 'أحمد',
       lines: [
         SaleLineInput(
-            productId: p, productName: 'دواء', unitPriceP: 1000, quantity: 6),
+          productId: p,
+          productName: 'دواء',
+          unitPriceP: 1000,
+          quantity: 6,
+        ),
       ],
       nowUtc: nowUtc,
     );
@@ -213,7 +247,11 @@ void main() {
       cashierName: 'أحمد',
       lines: [
         SaleLineInput(
-            productId: p, productName: 'دواء', unitPriceP: 1000, quantity: 10),
+          productId: p,
+          productName: 'دواء',
+          unitPriceP: 1000,
+          quantity: 10,
+        ),
       ],
       nowUtc: nowUtc,
     );

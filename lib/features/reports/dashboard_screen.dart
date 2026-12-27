@@ -24,42 +24,44 @@ class DashboardScreen extends ConsumerWidget {
         Text('الرئيسية', style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 20),
         // بطاقات المؤشرات
-        LayoutBuilder(builder: (context, c) {
-          return Wrap(
-            spacing: 16,
-            runSpacing: 16,
-            children: [
-              _StatCard(
-                width: (c.maxWidth - 48) / 4,
-                title: 'مبيعات اليوم',
-                value: Money.format(todaySales?.totalP ?? 0),
-                icon: Icons.trending_up_rounded,
-                color: AppColors.primary,
-              ),
-              _StatCard(
-                width: (c.maxWidth - 48) / 4,
-                title: 'فواتير اليوم',
-                value: '${todaySales?.count ?? 0}',
-                icon: Icons.receipt_long_rounded,
-                color: AppColors.secondary,
-              ),
-              _StatCard(
-                width: (c.maxWidth - 48) / 4,
-                title: 'أصناف منخفضة',
-                value: '$low',
-                icon: Icons.warning_amber_rounded,
-                color: AppColors.warning,
-              ),
-              _StatCard(
-                width: (c.maxWidth - 48) / 4,
-                title: 'قاربت الانتهاء',
-                value: '$expiring',
-                icon: Icons.schedule_rounded,
-                color: AppColors.danger,
-              ),
-            ],
-          );
-        }),
+        LayoutBuilder(
+          builder: (context, c) {
+            return Wrap(
+              spacing: 16,
+              runSpacing: 16,
+              children: [
+                _StatCard(
+                  width: (c.maxWidth - 48) / 4,
+                  title: 'مبيعات اليوم',
+                  value: Money.format(todaySales?.totalP ?? 0),
+                  icon: Icons.trending_up_rounded,
+                  color: AppColors.primary,
+                ),
+                _StatCard(
+                  width: (c.maxWidth - 48) / 4,
+                  title: 'فواتير اليوم',
+                  value: '${todaySales?.count ?? 0}',
+                  icon: Icons.receipt_long_rounded,
+                  color: AppColors.secondary,
+                ),
+                _StatCard(
+                  width: (c.maxWidth - 48) / 4,
+                  title: 'أصناف منخفضة',
+                  value: '$low',
+                  icon: Icons.warning_amber_rounded,
+                  color: AppColors.warning,
+                ),
+                _StatCard(
+                  width: (c.maxWidth - 48) / 4,
+                  title: 'قاربت الانتهاء',
+                  value: '$expiring',
+                  icon: Icons.schedule_rounded,
+                  color: AppColors.danger,
+                ),
+              ],
+            );
+          },
+        ),
         const SizedBox(height: 16),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,8 +94,10 @@ class DashboardScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('مبيعات آخر 7 أيام',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'مبيعات آخر 7 أيام',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 20),
             SizedBox(
               height: 200,
@@ -120,19 +124,27 @@ class DashboardScreen extends ConsumerWidget {
                 color: AppColors.warning.withValues(alpha: .14),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.account_balance_wallet_rounded,
-                  color: AppColors.warning),
+              child: const Icon(
+                Icons.account_balance_wallet_rounded,
+                color: AppColors.warning,
+              ),
             ),
             const SizedBox(width: 14),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('ديون الموردين',
-                    style: TextStyle(color: AppColors.textSecondary)),
+                const Text(
+                  'ديون الموردين',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
                 const SizedBox(height: 4),
-                Text(Money.format(debt),
-                    style: const TextStyle(
-                        fontSize: 20, fontWeight: FontWeight.w800)),
+                Text(
+                  Money.format(debt),
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ],
             ),
           ],
@@ -156,22 +168,27 @@ class DashboardScreen extends ConsumerWidget {
                     .withValues(alpha: .14),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(Icons.badge_rounded,
-                  color: open ? AppColors.primary : AppColors.textMuted),
+              child: Icon(
+                Icons.badge_rounded,
+                color: open ? AppColors.primary : AppColors.textMuted,
+              ),
             ),
             const SizedBox(width: 14),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('الوردية',
-                    style: TextStyle(color: AppColors.textSecondary)),
+                const Text(
+                  'الوردية',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
                 const SizedBox(height: 4),
                 Text(
-                    open
-                        ? 'مفتوحة — ${shift.cashierName}'
-                        : 'لا توجد وردية',
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w700)),
+                  open ? 'مفتوحة — ${shift.cashierName}' : 'لا توجد وردية',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
             ),
           ],
@@ -188,40 +205,57 @@ class DashboardScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('آخر المعاملات',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              'آخر المعاملات',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 12),
             if (recent.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20),
-                child: Text('لا توجد معاملات بعد',
-                    style: TextStyle(color: AppColors.textMuted)),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
+                child: Text(
+                  'لا توجد معاملات بعد',
+                  style: TextStyle(color: AppColors.textMuted),
+                ),
               )
             else
-              ...recent.map((inv) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.receipt_rounded,
-                            size: 18, color: AppColors.primary),
-                        const SizedBox(width: 12),
-                        Text('فاتورة #${inv.shiftSerial}',
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w500)),
-                        if (inv.prescriptionNumber != null) ...[
-                          const SizedBox(width: 8),
-                          Text('روشتة ${inv.prescriptionNumber}',
-                              style: const TextStyle(
-                                  fontSize: 12, color: AppColors.textMuted)),
-                        ],
-                        const Spacer(),
-                        Text(Money.format(inv.totalP),
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary)),
+              ...recent.map(
+                (inv) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.receipt_rounded,
+                        size: 18,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        'فاتورة #${inv.shiftSerial}',
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
+                      if (inv.prescriptionNumber != null) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          'روشتة ${inv.prescriptionNumber}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
                       ],
-                    ),
-                  )),
+                      const Spacer(),
+                      Text(
+                        Money.format(inv.totalP),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -267,9 +301,10 @@ class _StatCard extends StatelessWidget {
             child: Icon(icon, color: color),
           ),
           const SizedBox(height: 16),
-          Text(value,
-              style: const TextStyle(
-                  fontSize: 24, fontWeight: FontWeight.w800)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 4),
           Text(title, style: const TextStyle(color: AppColors.textSecondary)),
         ],
@@ -301,7 +336,9 @@ class _BarChart extends StatelessWidget {
                     p.totalP > 0 ? Money.formatBare(p.totalP) : '',
                     maxLines: 1,
                     style: const TextStyle(
-                        fontSize: 12, color: AppColors.textMuted),
+                      fontSize: 12,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -313,9 +350,13 @@ class _BarChart extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(p.label,
-                    style: const TextStyle(
-                        fontSize: 12, color: AppColors.textSecondary)),
+                Text(
+                  p.label,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
               ],
             ),
           ),

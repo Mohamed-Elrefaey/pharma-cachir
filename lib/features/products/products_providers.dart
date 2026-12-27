@@ -27,23 +27,24 @@ final productsQueryProvider = StateProvider.family<ProductsQuery, ProductType>(
 
 final productsListProvider = StreamProvider.family
     .autoDispose<List<ProductWithStock>, ProductType>((ref, type) {
-  final query = ref.watch(productsQueryProvider(type));
-  return ref.watch(productsDaoProvider).watchProducts(
-        type: type,
-        query: query.text,
-        limit: kProductsPageSize,
-        offset: query.page * kProductsPageSize,
-      );
-});
+      final query = ref.watch(productsQueryProvider(type));
+      return ref
+          .watch(productsDaoProvider)
+          .watchProducts(
+            type: type,
+            query: query.text,
+            limit: kProductsPageSize,
+            offset: query.page * kProductsPageSize,
+          );
+    });
 
-final productsCountProvider =
-    FutureProvider.family.autoDispose<int, ProductType>((ref, type) {
-  final query = ref.watch(productsQueryProvider(type));
-  return ref.watch(productsDaoProvider).countProducts(
-        type: type,
-        query: query.text,
-      );
-});
+final productsCountProvider = FutureProvider.family
+    .autoDispose<int, ProductType>((ref, type) {
+      final query = ref.watch(productsQueryProvider(type));
+      return ref
+          .watch(productsDaoProvider)
+          .countProducts(type: type, query: query.text);
+    });
 
 final categoriesProvider = FutureProvider.autoDispose<List<String>>((ref) {
   return ref.watch(productsDaoProvider).distinctCategories();
@@ -52,5 +53,7 @@ final categoriesProvider = FutureProvider.autoDispose<List<String>>((ref) {
 /// بحث المنتجات للبيع/الطلبيات (كل الأنواع) — يُستخدم في حوارات الاختيار
 final productsSearchForSaleProvider = StreamProvider.autoDispose
     .family<List<ProductWithStock>, String>((ref, query) {
-  return ref.watch(productsDaoProvider).watchForSale(query: query, limit: 30);
-});
+      return ref
+          .watch(productsDaoProvider)
+          .watchForSale(query: query, limit: 30);
+    });

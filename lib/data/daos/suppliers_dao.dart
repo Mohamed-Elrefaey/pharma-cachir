@@ -42,19 +42,23 @@ class PoItemView {
   final PoItem item;
   final String productName;
 
-  int get remaining =>
-      (item.quantityOrdered - item.quantityReceived).clamp(0, item.quantityOrdered);
+  int get remaining => (item.quantityOrdered - item.quantityReceived).clamp(
+    0,
+    item.quantityOrdered,
+  );
 }
 
-@DriftAccessor(tables: [
-  Suppliers,
-  SupplierPayments,
-  PurchaseOrders,
-  PoItems,
-  GoodsReceipts,
-  GrItems,
-  Products,
-])
+@DriftAccessor(
+  tables: [
+    Suppliers,
+    SupplierPayments,
+    PurchaseOrders,
+    PoItems,
+    GoodsReceipts,
+    GrItems,
+    Products,
+  ],
+)
 class SuppliersDao extends DatabaseAccessor<AppDatabase>
     with _$SuppliersDaoMixin {
   SuppliersDao(super.db);
@@ -81,13 +85,15 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
 
   /// الحذف مقيّد إن وُجدت طلبيات أو دين قائم (SUP-03)
   Future<bool> deleteSupplier(int id) async {
-    final supplier =
-        await (select(suppliers)..where((s) => s.id.equals(id))).getSingle();
+    final supplier = await (select(
+      suppliers,
+    )..where((s) => s.id.equals(id))).getSingle();
     if (supplier.creditBalanceP != 0) return false;
-    final poCount = await (selectOnly(purchaseOrders)
-          ..addColumns([purchaseOrders.id.count()])
-          ..where(purchaseOrders.supplierId.equals(id)))
-        .getSingle();
+    final poCount =
+        await (selectOnly(purchaseOrders)
+              ..addColumns([purchaseOrders.id.count()])
+              ..where(purchaseOrders.supplierId.equals(id)))
+            .getSingle();
     if ((poCount.read(purchaseOrders.id.count()) ?? 0) > 0) return false;
     await (delete(suppliers)..where((s) => s.id.equals(id))).go();
     return true;
@@ -101,12 +107,14 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
     required DateTime nowUtc,
   }) {
     return transaction(() async {
-      await into(supplierPayments).insert(SupplierPaymentsCompanion.insert(
-        supplierId: supplierId,
-        amountP: amountP,
-        note: Value(note),
-        createdAt: nowUtc,
-      ));
+      await into(supplierPayments).insert(
+        SupplierPaymentsCompanion.insert(
+          supplierId: supplierId,
+          amountP: amountP,
+          note: Value(note),
+          createdAt: nowUtc,
+        ),
+      );
       await _addCredit(supplierId, -amountP);
     });
   }
@@ -119,10 +127,12 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<void> _addCredit(int supplierId, int deltaP) async {
-    final s = await (select(suppliers)..where((x) => x.id.equals(supplierId)))
-        .getSingle();
+    final s = await (select(
+      suppliers,
+    )..where((x) => x.id.equals(supplierId))).getSingle();
     await (update(suppliers)..where((x) => x.id.equals(supplierId))).write(
-        SuppliersCompanion(creditBalanceP: Value(s.creditBalanceP + deltaP)));
+      SuppliersCompanion(creditBalanceP: Value(s.creditBalanceP + deltaP)),
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -138,20 +148,23 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
     assert(items.isNotEmpty);
     return transaction(() async {
       final poId = await into(purchaseOrders).insert(
-          PurchaseOrdersCompanion.insert(
-        supplierId: supplierId,
-        status: PurchaseOrderStatus.pending,
-        notes: Value(notes),
-        createdAt: nowUtc,
-        updatedAt: nowUtc,
-      ));
+        PurchaseOrdersCompanion.insert(
+          supplierId: supplierId,
+          status: PurchaseOrderStatus.pending,
+          notes: Value(notes),
+          createdAt: nowUtc,
+          updatedAt: nowUtc,
+        ),
+      );
       for (final item in items) {
-        await into(poItems).insert(PoItemsCompanion.insert(
-          purchaseOrderId: poId,
-          productId: item.productId,
-          quantityOrdered: item.quantityOrdered,
-          expectedCostP: Value(item.expectedCostP),
-        ));
+        await into(poItems).insert(
+          PoItemsCompanion.insert(
+            purchaseOrderId: poId,
+            productId: item.productId,
+            quantityOrdered: item.quantityOrdered,
+            expectedCostP: Value(item.expectedCostP),
+          ),
+        );
       }
       return poId;
     });
@@ -171,22 +184,23 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   Future<List<PoItemView>> poItemsOf(int poId) async {
     final rows = await (select(poItems).join([
       innerJoin(products, products.id.equalsExp(poItems.productId)),
-    ])
-          ..where(poItems.purchaseOrderId.equals(poId)))
-        .get();
+    ])..where(poItems.purchaseOrderId.equals(poId))).get();
     return rows
-        .map((r) => PoItemView(
-              item: r.readTable(poItems),
-              productName: r.readTable(products).nameAr,
-            ))
+        .map(
+          (r) => PoItemView(
+            item: r.readTable(poItems),
+            productName: r.readTable(products).nameAr,
+          ),
+        )
         .toList();
   }
 
   Future<void> cancelPurchaseOrder(int poId, DateTime nowUtc) {
     return (update(purchaseOrders)..where((p) => p.id.equals(poId))).write(
       PurchaseOrdersCompanion(
-          status: const Value(PurchaseOrderStatus.canceled),
-          updatedAt: Value(nowUtc)),
+        status: const Value(PurchaseOrderStatus.canceled),
+        updatedAt: Value(nowUtc),
+      ),
     );
   }
 
@@ -207,29 +221,34 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
     assert(items.isNotEmpty);
     return transaction(() async {
       final totalCostP = items.fold<int>(
-          0, (s, i) => s + (i.unitCostP ?? 0) * i.quantity);
+        0,
+        (s, i) => s + (i.unitCostP ?? 0) * i.quantity,
+      );
 
       final grId = await into(goodsReceipts).insert(
-          GoodsReceiptsCompanion.insert(
-        purchaseOrderId: Value(purchaseOrderId),
-        supplierId: Value(supplierId),
-        totalCostP: totalCostP,
-        fromDrawer: Value(fromDrawer),
-        shiftId: Value(shiftId),
-        note: Value(note),
-        userName: Value(userName),
-        createdAt: nowUtc,
-      ));
+        GoodsReceiptsCompanion.insert(
+          purchaseOrderId: Value(purchaseOrderId),
+          supplierId: Value(supplierId),
+          totalCostP: totalCostP,
+          fromDrawer: Value(fromDrawer),
+          shiftId: Value(shiftId),
+          note: Value(note),
+          userName: Value(userName),
+          createdAt: nowUtc,
+        ),
+      );
 
       for (final item in items) {
-        await into(grItems).insert(GrItemsCompanion.insert(
-          goodsReceiptId: grId,
-          poItemId: Value(item.poItemId),
-          productId: item.productId,
-          quantity: item.quantity,
-          unitCostP: Value(item.unitCostP),
-          expiryDate: Value(item.expiryDate),
-        ));
+        await into(grItems).insert(
+          GrItemsCompanion.insert(
+            goodsReceiptId: grId,
+            poItemId: Value(item.poItemId),
+            productId: item.productId,
+            quantity: item.quantity,
+            unitCostP: Value(item.unitCostP),
+            expiryDate: Value(item.expiryDate),
+          ),
+        );
         // تحديث المخزون + دفعة صلاحية اختيارية
         await db.inventoryDao.addStock(
           productId: item.productId,
@@ -243,13 +262,16 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
         );
         // تحديث الكمية المستلمة على مستوى بند الطلبية
         if (item.poItemId != null) {
-          final poItem = await (select(poItems)
-                ..where((p) => p.id.equals(item.poItemId!)))
-              .getSingle();
-          await (update(poItems)..where((p) => p.id.equals(item.poItemId!)))
-              .write(PoItemsCompanion(
-                  quantityReceived:
-                      Value(poItem.quantityReceived + item.quantity)));
+          final poItem = await (select(
+            poItems,
+          )..where((p) => p.id.equals(item.poItemId!))).getSingle();
+          await (update(
+            poItems,
+          )..where((p) => p.id.equals(item.poItemId!))).write(
+            PoItemsCompanion(
+              quantityReceived: Value(poItem.quantityReceived + item.quantity),
+            ),
+          );
         }
       }
 
@@ -259,12 +281,13 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
       }
 
       // قيمة الاستلام تُضاف لحساب الآجل للمورد (PO-05)
-      final targetSupplier = supplierId ??
+      final targetSupplier =
+          supplierId ??
           (purchaseOrderId != null
-              ? (await (select(purchaseOrders)
-                        ..where((p) => p.id.equals(purchaseOrderId)))
-                      .getSingle())
-                  .supplierId
+              ? (await (select(
+                      purchaseOrders,
+                    )..where((p) => p.id.equals(purchaseOrderId))).getSingle())
+                    .supplierId
               : null);
       if (targetSupplier != null && totalCostP > 0) {
         await _addCredit(targetSupplier, totalCostP);
@@ -275,19 +298,20 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
   }
 
   Future<void> _recomputePoStatus(int poId, DateTime nowUtc) async {
-    final rows =
-        await (select(poItems)..where((p) => p.purchaseOrderId.equals(poId)))
-            .get();
-    final allReceived =
-        rows.every((r) => r.quantityReceived >= r.quantityOrdered);
+    final rows = await (select(
+      poItems,
+    )..where((p) => p.purchaseOrderId.equals(poId))).get();
+    final allReceived = rows.every(
+      (r) => r.quantityReceived >= r.quantityOrdered,
+    );
     final anyReceived = rows.any((r) => r.quantityReceived > 0);
     final status = allReceived
         ? PurchaseOrderStatus.received
         : anyReceived
-            ? PurchaseOrderStatus.partiallyReceived
-            : PurchaseOrderStatus.pending;
+        ? PurchaseOrderStatus.partiallyReceived
+        : PurchaseOrderStatus.pending;
     await (update(purchaseOrders)..where((p) => p.id.equals(poId))).write(
-        PurchaseOrdersCompanion(
-            status: Value(status), updatedAt: Value(nowUtc)));
+      PurchaseOrdersCompanion(status: Value(status), updatedAt: Value(nowUtc)),
+    );
   }
 }

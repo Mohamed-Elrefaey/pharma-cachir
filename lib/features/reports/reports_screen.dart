@@ -37,15 +37,19 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 Text('من', style: Theme.of(context).textTheme.bodyMedium),
                 const SizedBox(width: 8),
                 _dateButton(range.from, (d) {
-                  ref.read(reportRangeProvider.notifier).state =
-                      (from: d, to: range.to);
+                  ref.read(reportRangeProvider.notifier).state = (
+                    from: d,
+                    to: range.to,
+                  );
                 }),
                 const SizedBox(width: 16),
                 Text('إلى', style: Theme.of(context).textTheme.bodyMedium),
                 const SizedBox(width: 8),
                 _dateButton(range.to, (d) {
-                  ref.read(reportRangeProvider.notifier).state =
-                      (from: range.from, to: d);
+                  ref.read(reportRangeProvider.notifier).state = (
+                    from: range.from,
+                    to: d,
+                  );
                 }),
               ],
             ),
@@ -59,16 +63,36 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             spacing: 16,
             runSpacing: 16,
             children: [
-              _metric('المبيعات', Money.format(r.salesP), AppColors.primary,
-                  Icons.trending_up_rounded),
-              _metric('عدد الفواتير', '${r.salesCount}', AppColors.secondary,
-                  Icons.receipt_long_rounded),
-              _metric('الخصومات', Money.format(r.discountsP),
-                  AppColors.warning, Icons.percent_rounded),
-              _metric('المرتجعات', Money.format(r.returnsP), AppColors.danger,
-                  Icons.assignment_return_rounded),
-              _metric('التالف (قطع)', '${r.damageQty}', AppColors.textMuted,
-                  Icons.delete_sweep_rounded),
+              _metric(
+                'المبيعات',
+                Money.format(r.salesP),
+                AppColors.primary,
+                Icons.trending_up_rounded,
+              ),
+              _metric(
+                'عدد الفواتير',
+                '${r.salesCount}',
+                AppColors.secondary,
+                Icons.receipt_long_rounded,
+              ),
+              _metric(
+                'الخصومات',
+                Money.format(r.discountsP),
+                AppColors.warning,
+                Icons.percent_rounded,
+              ),
+              _metric(
+                'المرتجعات',
+                Money.format(r.returnsP),
+                AppColors.danger,
+                Icons.assignment_return_rounded,
+              ),
+              _metric(
+                'التالف (قطع)',
+                '${r.damageQty}',
+                AppColors.textMuted,
+                Icons.delete_sweep_rounded,
+              ),
             ],
           ),
         ),
@@ -80,14 +104,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('البحث في الفواتير برقم الروشتة',
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  'البحث في الفواتير برقم الروشتة',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 14),
                 TextField(
                   controller: _prescription,
-                  onChanged: (v) => ref
-                      .read(prescriptionSearchTermProvider.notifier)
-                      .state = v,
+                  onChanged: (v) =>
+                      ref.read(prescriptionSearchTermProvider.notifier).state =
+                          v,
                   decoration: const InputDecoration(
                     hintText: 'أدخل رقم الروشتة...',
                     prefixIcon: Icon(Icons.description_outlined),
@@ -103,26 +129,37 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       return const SizedBox.shrink();
                     }
                     if (list.isEmpty) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text('لا توجد فواتير بهذا الرقم',
-                            style: TextStyle(color: AppColors.textMuted)),
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Text(
+                          'لا توجد فواتير بهذا الرقم',
+                          style: TextStyle(color: AppColors.textMuted),
+                        ),
                       );
                     }
                     return Column(
                       children: list
-                          .map((inv) => ListTile(
-                                leading: const Icon(Icons.receipt_rounded,
-                                    color: AppColors.primary),
-                                title: Text(
-                                    'فاتورة #${inv.shiftSerial} — ${Money.format(inv.totalP)}'),
-                                subtitle:
-                                    Text('روشتة: ${inv.prescriptionNumber}'),
-                                trailing: Text(inv.barcode,
-                                    style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.textMuted)),
-                              ))
+                          .map(
+                            (inv) => ListTile(
+                              leading: const Icon(
+                                Icons.receipt_rounded,
+                                color: AppColors.primary,
+                              ),
+                              title: Text(
+                                'فاتورة #${inv.shiftSerial} — ${Money.format(inv.totalP)}',
+                              ),
+                              subtitle: Text(
+                                'روشتة: ${inv.prescriptionNumber}',
+                              ),
+                              trailing: Text(
+                                inv.barcode,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ),
+                          )
                           .toList(),
                     );
                   },
@@ -148,7 +185,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       },
       icon: const Icon(Icons.calendar_today_rounded, size: 16),
       label: Text(
-          '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}'),
+        '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}',
+      ),
     );
   }
 
@@ -166,9 +204,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         children: [
           Icon(icon, color: color),
           const SizedBox(height: 12),
-          Text(value,
-              style:
-                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          ),
           Text(title, style: const TextStyle(color: AppColors.textSecondary)),
         ],
       ),

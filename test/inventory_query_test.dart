@@ -14,8 +14,12 @@ void main() {
   setUp(() => db = AppDatabase.forTesting(NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  Future<int> product(String name,
-      {int stock = 0, int lowThreshold = 10, int cost = 500}) {
+  Future<int> product(
+    String name, {
+    int stock = 0,
+    int lowThreshold = 10,
+    int cost = 500,
+  }) {
     return db.productsDao.createProduct(
       ProductsCompanion.insert(
         nameAr: name,
@@ -98,25 +102,28 @@ void main() {
     final p = await product('دواء', stock: 0);
     // منتهية
     await db.inventoryDao.addStock(
-        productId: p,
-        quantity: 1,
-        movementType: StockMovementType.goodsReceipt,
-        now: nowUtc,
-        expiryDate: DateTime.utc(2026, 7, 1));
+      productId: p,
+      quantity: 1,
+      movementType: StockMovementType.goodsReceipt,
+      now: nowUtc,
+      expiryDate: DateTime.utc(2026, 7, 1),
+    );
     // خلال 7 أيام
     await db.inventoryDao.addStock(
-        productId: p,
-        quantity: 2,
-        movementType: StockMovementType.goodsReceipt,
-        now: nowUtc,
-        expiryDate: DateTime.utc(2026, 7, 20));
+      productId: p,
+      quantity: 2,
+      movementType: StockMovementType.goodsReceipt,
+      now: nowUtc,
+      expiryDate: DateTime.utc(2026, 7, 20),
+    );
     // خلال 30 يومًا
     await db.inventoryDao.addStock(
-        productId: p,
-        quantity: 3,
-        movementType: StockMovementType.goodsReceipt,
-        now: nowUtc,
-        expiryDate: DateTime.utc(2026, 8, 10));
+      productId: p,
+      quantity: 3,
+      movementType: StockMovementType.goodsReceipt,
+      now: nowUtc,
+      expiryDate: DateTime.utc(2026, 8, 10),
+    );
 
     final rows = await db.inventoryDao.watchExpiryBatches(egyptNow).first;
     final byBucket = {for (final r in rows) r.bucket: r.quantity};

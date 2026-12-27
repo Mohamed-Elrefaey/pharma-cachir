@@ -28,56 +28,80 @@ final _boundary = GlobalKey();
 Future<void> _loadFonts() async {
   // Widgets without an explicit family fall back to the test font (boxes);
   // map the fallbacks to the app font too.
-  for (final family in ['IBMPlexSansArabic', 'FlutterTest', 'Roboto', 'Segoe UI', 'monospace']) {
+  for (final family in [
+    'IBMPlexSansArabic',
+    'FlutterTest',
+    'Roboto',
+    'Segoe UI',
+    'monospace',
+  ]) {
     final loader = FontLoader(family);
     for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-      loader.addFont(Future.value(
-          ByteData.sublistView(File('assets/fonts/IBMPlexSansArabic-$w.ttf').readAsBytesSync())));
+      loader.addFont(
+        Future.value(
+          ByteData.sublistView(
+            File('assets/fonts/IBMPlexSansArabic-$w.ttf').readAsBytesSync(),
+          ),
+        ),
+      );
     }
     await loader.load();
   }
-  final root = Platform.environment['FLUTTER_ROOT'] ?? r'C:\flutter\src\flutter';
-  final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-  await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync()))))
+  final root =
+      Platform.environment['FLUTTER_ROOT'] ?? r'C:\flutter\src\flutter';
+  final icons = File(
+    '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  );
+  await (FontLoader('MaterialIcons')
+        ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync()))))
       .load();
 }
 
 /// Lets real I/O (SQLite, streams) complete, then renders the result.
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 3; i++) {
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
     await tester.pump(const Duration(milliseconds: 50));
   }
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-Future<void> _show(WidgetTester tester, ProviderContainer c, Widget screen) async {
-  await tester.pumpWidget(UncontrolledProviderScope(
-    container: c,
-    child: RepaintBoundary(
-      key: _boundary,
-      child: MaterialApp(
-        key: UniqueKey(),
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark(),
-        locale: const Locale('ar', 'EG'),
-        supportedLocales: const [Locale('ar', 'EG')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        home: screen,
+Future<void> _show(
+  WidgetTester tester,
+  ProviderContainer c,
+  Widget screen,
+) async {
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: c,
+      child: RepaintBoundary(
+        key: _boundary,
+        child: MaterialApp(
+          key: UniqueKey(),
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark(),
+          locale: const Locale('ar', 'EG'),
+          supportedLocales: const [Locale('ar', 'EG')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: screen,
+        ),
       ),
     ),
-  ));
+  );
   await _settle(tester);
 }
 
 Future<void> _shot(WidgetTester tester, String name) async {
   await _settle(tester);
   final bytes = await tester.runAsync(() async {
-    final ro = _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final ro =
+        _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final img = await ro.toImage(pixelRatio: 1);
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
     return data!.buffer.asUint8List();
@@ -97,7 +121,11 @@ void main() {
     final errors = <String>[];
     final original = FlutterError.onError;
     FlutterError.onError = (d) {
-      final where = RegExp(r'lib[/\\][^:\s]+\.dart:\d+').firstMatch(d.toString())?.group(0) ?? '?';
+      final where =
+          RegExp(
+            r'lib[/\\][^:\s]+\.dart:\d+',
+          ).firstMatch(d.toString())?.group(0) ??
+          '?';
       errors.add('${d.exceptionAsString().split('\n').first} @ $where');
     };
     debugDisableShadows = false;
@@ -109,12 +137,20 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    final tmp = (await tester.runAsync(() => Directory.systemTemp.createTemp('pharma_ui_')))!;
-    final db = AppDatabase.forTesting(NativeDatabase(File('${tmp.path}/ui.sqlite')));
-    final c = ProviderContainer(overrides: [databaseProvider.overrideWithValue(db)]);
+    final tmp = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('pharma_ui_'),
+    ))!;
+    final db = AppDatabase.forTesting(
+      NativeDatabase(File('${tmp.path}/ui.sqlite')),
+    );
+    final c = ProviderContainer(
+      overrides: [databaseProvider.overrideWithValue(db)],
+    );
     // Settings shows the DB folder via path_provider; answer with the temp dir.
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('plugins.flutter.io/path_provider'), (_) async => tmp.path);
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => tmp.path,
+    );
 
     // ── Sample data (the app's own seeder + edge cases) ─────────────────────
     await tester.runAsync(() async {
@@ -122,7 +158,8 @@ void main() {
       await DemoDataSeeder.seed(db, nowUtc: now);
       await db.productsDao.createProduct(
         ProductsCompanion.insert(
-          nameAr: 'أوميبرازول 20 مجم كبسولات ممتدة المفعول عبوة اقتصادية 28 كبسولة',
+          nameAr:
+              'أوميبرازول 20 مجم كبسولات ممتدة المفعول عبوة اقتصادية 28 كبسولة',
           barcode: '6221000123456',
           productType: ProductType.withBarcode,
           category: const Value('جهاز هضمي'),
@@ -136,7 +173,11 @@ void main() {
       await c.read(appClockProvider).init();
       if (await db.shiftsDao.currentOpenShift() == null) {
         await db.shiftsDao.openShift(
-            cashierName: 'د. عبد الرحمن', openingCashP: 50000, nowUtc: now, egyptNow: EgyptTime.fromUtc(now));
+          cashierName: 'د. عبد الرحمن',
+          openingCashP: 50000,
+          nowUtc: now,
+          egyptNow: EgyptTime.fromUtc(now),
+        );
       }
     });
 
@@ -146,7 +187,11 @@ void main() {
     await _shot(tester, '00a_shift_recovery_dialog');
     await _tapIfPresent(tester, find.text('استئناف'));
     await _shot(tester, '00_cashier_empty');
-    for (final name in ['بانادول أدفانس 500 مجم', 'أوجمنتين 1 جم', 'أوميبرازول 20 مجم']) {
+    for (final name in [
+      'بانادول أدفانس 500 مجم',
+      'أوجمنتين 1 جم',
+      'أوميبرازول 20 مجم',
+    ]) {
       await _tapIfPresent(tester, find.textContaining(name));
     }
     await _tapIfPresent(tester, find.textContaining('بانادول أدفانس 500 مجم'));
@@ -154,7 +199,15 @@ void main() {
 
     // ── Admin ────────────────────────────────────────────────────────────
     await _show(tester, c, const AdminShell());
-    const sections = ['الرئيسية', 'المنتجات', 'المخزون', 'الموردون', 'طلبيات الشراء', 'التقارير', 'الإعدادات'];
+    const sections = [
+      'الرئيسية',
+      'المنتجات',
+      'المخزون',
+      'الموردون',
+      'طلبيات الشراء',
+      'التقارير',
+      'الإعدادات',
+    ];
     for (final (i, s) in sections.indexed) {
       await _tapIfPresent(tester, find.text(s));
       await _shot(tester, 'admin_${i}_$s');
@@ -169,7 +222,9 @@ void main() {
     var closed = false;
     db.close().then((_) => closed = true);
     for (var i = 0; i < 100 && !closed; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 20));
     }
     await tester.runAsync(() async {

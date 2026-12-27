@@ -33,7 +33,8 @@ class BackupService {
   /// إنشاء نسخة احتياطية جديدة مع تقليم القديمة
   Future<File> backupNow({required DateTime egyptNow}) async {
     final dir = await _backupDir();
-    final ts = '${egyptNow.year}${_pad2(egyptNow.month)}${_pad2(egyptNow.day)}'
+    final ts =
+        '${egyptNow.year}${_pad2(egyptNow.month)}${_pad2(egyptNow.day)}'
         '_${_pad2(egyptNow.hour)}${_pad2(egyptNow.minute)}${_pad2(egyptNow.second)}';
     final path = p.join(dir.path, 'pharma_$ts.sqlite');
     await _db.backupTo(path);
@@ -51,8 +52,7 @@ class BackupService {
     final infos = files.map((f) {
       final stat = f.statSync();
       return BackupInfo(f, stat.modified, stat.size);
-    }).toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    }).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return infos;
   }
 

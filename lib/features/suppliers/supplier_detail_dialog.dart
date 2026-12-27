@@ -31,9 +31,11 @@ class _SupplierDetailDialog extends ConsumerWidget {
 
     if (supplier == null) {
       return const Dialog(
-          child: Padding(
-              padding: EdgeInsets.all(40),
-              child: CircularProgressIndicator()));
+        child: Padding(
+          padding: EdgeInsets.all(40),
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
 
     return Dialog(
@@ -53,25 +55,32 @@ class _SupplierDetailDialog extends ConsumerWidget {
                       gradient: AppColors.primaryGradient,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.business_rounded,
-                        color: AppColors.onPrimary),
+                    child: const Icon(
+                      Icons.business_rounded,
+                      color: AppColors.onPrimary,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(supplier.name,
-                            style: Theme.of(context).textTheme.titleLarge),
+                        Text(
+                          supplier.name,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
                         if (supplier.phone != null)
-                          Text(supplier.phone!,
-                              style: Theme.of(context).textTheme.labelMedium),
+                          Text(
+                            supplier.phone!,
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
                       ],
                     ),
                   ),
                   IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close_rounded)),
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
                 ],
               ),
             ),
@@ -79,13 +88,15 @@ class _SupplierDetailDialog extends ConsumerWidget {
             const Divider(height: 1),
             Expanded(
               child: payments.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => Center(child: Text('خطأ: $e')),
                 data: (list) => list.isEmpty
-                    ? Center(
-                        child: Text('لا توجد مدفوعات مسجّلة',
-                            style: TextStyle(color: AppColors.textMuted)))
+                    ? const Center(
+                        child: Text(
+                          'لا توجد مدفوعات مسجّلة',
+                          style: TextStyle(color: AppColors.textMuted),
+                        ),
+                      )
                     : ListView.separated(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         itemCount: list.length,
@@ -93,16 +104,23 @@ class _SupplierDetailDialog extends ConsumerWidget {
                         itemBuilder: (context, i) {
                           final p = list[i];
                           return ListTile(
-                            leading: const Icon(Icons.payments_rounded,
-                                color: AppColors.primary),
-                            title: Text(Money.format(p.amountP),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w600)),
+                            leading: const Icon(
+                              Icons.payments_rounded,
+                              color: AppColors.primary,
+                            ),
+                            title: Text(
+                              Money.format(p.amountP),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             subtitle: Text(p.note ?? 'دفعة للمورد'),
                             trailing: Text(
                               _fmt(p.createdAt),
                               style: const TextStyle(
-                                  fontSize: 12, color: AppColors.textMuted),
+                                fontSize: 12,
+                                color: AppColors.textMuted,
+                              ),
                             ),
                           );
                         },
@@ -127,8 +145,9 @@ class _SupplierDetailDialog extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: (owed > 0 ? AppColors.warning : AppColors.primary)
-              .withValues(alpha: .12),
+          color: (owed > 0 ? AppColors.warning : AppColors.primary).withValues(
+            alpha: .12,
+          ),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
@@ -136,22 +155,24 @@ class _SupplierDetailDialog extends ConsumerWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('المستحق على الصيدلية',
-                    style: TextStyle(color: AppColors.textSecondary)),
+                const Text(
+                  'المستحق على الصيدلية',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
                 const SizedBox(height: 4),
-                Text(Money.format(owed),
-                    style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color:
-                            owed > 0 ? AppColors.warning : AppColors.primary)),
+                Text(
+                  Money.format(owed),
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: owed > 0 ? AppColors.warning : AppColors.primary,
+                  ),
+                ),
               ],
             ),
             const Spacer(),
             ElevatedButton.icon(
-              onPressed: owed <= 0
-                  ? null
-                  : () => _pay(context, supplier),
+              onPressed: owed <= 0 ? null : () => _pay(context, supplier),
               icon: const Icon(Icons.add_card_rounded, size: 18),
               label: const Text('تسجيل دفعة'),
             ),
@@ -187,7 +208,9 @@ class _PaymentState extends ConsumerState<_PaymentDialog> {
     if (amountP == null || amountP <= 0 || _saving) return;
     setState(() => _saving = true);
     final now = ref.read(appClockProvider).nowUtc();
-    await ref.read(suppliersDaoProvider).recordPayment(
+    await ref
+        .read(suppliersDaoProvider)
+        .recordPayment(
           supplierId: widget.supplier.id,
           amountP: amountP,
           note: _note.text.trim().isEmpty ? null : _note.text.trim(),
@@ -205,8 +228,10 @@ class _PaymentState extends ConsumerState<_PaymentDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('المستحق حاليًا: ${Money.format(widget.supplier.creditBalanceP)}',
-                style: const TextStyle(color: AppColors.textSecondary)),
+            Text(
+              'المستحق حاليًا: ${Money.format(widget.supplier.creditBalanceP)}',
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
             const SizedBox(height: 14),
             TextField(
               controller: _amount,
@@ -214,26 +239,30 @@ class _PaymentState extends ConsumerState<_PaymentDialog> {
               keyboardType: TextInputType.number,
               onSubmitted: (_) => _save(),
               decoration: const InputDecoration(
-                  labelText: 'المبلغ المدفوع (ج.م)',
-                  prefixIcon: Icon(Icons.payments_rounded)),
+                labelText: 'المبلغ المدفوع (ج.م)',
+                prefixIcon: Icon(Icons.payments_rounded),
+              ),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: _note,
               decoration: const InputDecoration(
-                  labelText: 'ملاحظة (اختياري)',
-                  prefixIcon: Icon(Icons.notes_rounded)),
+                labelText: 'ملاحظة (اختياري)',
+                prefixIcon: Icon(Icons.notes_rounded),
+              ),
             ),
           ],
         ),
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('إلغاء')),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('إلغاء'),
+        ),
         ElevatedButton(
-            onPressed: _saving ? null : _save,
-            child: const Text('تسجيل')),
+          onPressed: _saving ? null : _save,
+          child: const Text('تسجيل'),
+        ),
       ],
     );
   }

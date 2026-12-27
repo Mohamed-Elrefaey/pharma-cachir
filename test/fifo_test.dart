@@ -55,19 +55,20 @@ void main() {
       now: now,
     );
 
-    final batches = await (db.select(db.productBatches)
-          ..where((b) => b.productId.equals(id))
-          ..orderBy([(b) => OrderingTerm.asc(b.expiryDate)]))
-        .get();
+    final batches =
+        await (db.select(db.productBatches)
+              ..where((b) => b.productId.equals(id))
+              ..orderBy([(b) => OrderingTerm.asc(b.expiryDate)]))
+            .get();
 
     // الدفعة الأقرب اختفت، بقيت واحدة بها 8
     expect(batches.length, 1);
     expect(batches.first.expiryDate.toUtc(), DateTime.utc(2026, 12, 1));
     expect(batches.first.quantity, 8);
 
-    final balance = await (db.select(db.stockBalances)
-          ..where((b) => b.productId.equals(id)))
-        .getSingle();
+    final balance = await (db.select(
+      db.stockBalances,
+    )..where((b) => b.productId.equals(id))).getSingle();
     expect(balance.quantity, 8);
   });
 
@@ -79,9 +80,9 @@ void main() {
       movementType: StockMovementType.sale,
       now: now,
     );
-    final balance = await (db.select(db.stockBalances)
-          ..where((b) => b.productId.equals(id)))
-        .getSingle();
+    final balance = await (db.select(
+      db.stockBalances,
+    )..where((b) => b.productId.equals(id))).getSingle();
     expect(balance.quantity, -2);
   });
 
@@ -99,9 +100,9 @@ void main() {
       movementType: StockMovementType.saleReturn,
       now: now,
     );
-    final balance = await (db.select(db.stockBalances)
-          ..where((b) => b.productId.equals(id)))
-        .getSingle();
+    final balance = await (db.select(
+      db.stockBalances,
+    )..where((b) => b.productId.equals(id))).getSingle();
     expect(balance.quantity, 10);
   });
 
@@ -114,19 +115,19 @@ void main() {
       now: now,
       expiryDate: DateTime.utc(2026, 8, 1),
     );
-    final batch = await (db.select(db.productBatches)
-          ..where((b) => b.productId.equals(id)))
-        .getSingle();
+    final batch = await (db.select(
+      db.productBatches,
+    )..where((b) => b.productId.equals(id))).getSingle();
 
     await db.inventoryDao.writeOffBatch(batchId: batch.id, now: now);
 
-    final batches = await (db.select(db.productBatches)
-          ..where((b) => b.productId.equals(id)))
-        .get();
+    final batches = await (db.select(
+      db.productBatches,
+    )..where((b) => b.productId.equals(id))).get();
     expect(batches, isEmpty);
-    final balance = await (db.select(db.stockBalances)
-          ..where((b) => b.productId.equals(id)))
-        .getSingle();
+    final balance = await (db.select(
+      db.stockBalances,
+    )..where((b) => b.productId.equals(id))).getSingle();
     expect(balance.quantity, 0);
   });
 
@@ -135,9 +136,9 @@ void main() {
     await db.productsDao.updateSalePrice(id, 1500, now: now);
     await db.productsDao.updateSalePrice(id, 2000, now: now);
 
-    final history = await (db.select(db.priceHistory)
-          ..where((h) => h.productId.equals(id)))
-        .get();
+    final history = await (db.select(
+      db.priceHistory,
+    )..where((h) => h.productId.equals(id))).get();
     expect(history.length, 2);
     expect(history.first.oldPriceP, 1000);
     expect(history.first.newPriceP, 1500);
